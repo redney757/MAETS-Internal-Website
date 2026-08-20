@@ -1,5 +1,34 @@
-import { pool, sql, poolConnect } from "../Client.js";
+//.................................IMPORTS..............................................//
+import { pool, sql, poolConnect } from "../Client.js"; //SEE Backend/Database/Client.js in the README.md for details on this file
 
+/**
+ * @function cleanString() cleans a string value by converting it to a string and handling null or undefined values.
+ * @param {any} value - The value to clean
+ * @returns {string} - The cleaned string value
+ * Pseudocode:
+ *  IF value is an array, RETURN the first element as a string or an empty string if the array is empty
+ *  IF value is null or undefined, RETURN an empty string
+ *  OTHERWISE, RETURN the value converted to a string
+ */
+function cleanString(value) {
+  if (Array.isArray(value)) {
+    return value[0] ? String(value[0]) : "";
+  }
+
+  if (value === null || value === undefined) {
+    return "";
+  }
+
+  return String(value);
+}
+/**
+ * @async @function getUsersFromLDAP() retrieves all enabled users from the LDAP database.
+ * @returns {Array} An array of user objects from the LDAP database
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * EXECUTE the SQL query to retrieve all enabled users from the LDAP database
+ * RETURN the array of user objects
+ */
 async function getUsersFromLDAP() {
   await poolConnect;
 
@@ -12,7 +41,14 @@ async function getUsersFromLDAP() {
     return result.recordset || [];
 };
 
-
+/**
+ * @async @function getLDAPConfig() retrieves the LDAP configuration from the database.
+ * @returns {Object} The LDAP configuration object
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * EXECUTE the SQL query to retrieve the LDAP configuration from the database
+ * RETURN the LDAP configuration object
+ */
 async function getLDAPConfig() {
   await poolConnect;
 
@@ -24,6 +60,24 @@ async function getLDAPConfig() {
   return result.recordset[0];
 }
 
+/**
+ * @async @function writeAudit() writes an audit record to the database.
+ * @param {Object} params - The parameters for the audit record
+ * @param {string} [params.auditType="AUTH"] - The type of audit
+ * @param {string} params.tableName - The name of the table
+ * @param {string|number} params.recordId - The ID of the record
+ * @param {string} [params.associatedValue=null] - The associated value
+ * @param {string} params.fieldName - The name of the field
+ * @param {string} [params.oldValue=null] - The old value
+ * @param {string} [params.newValue=null] - The new value
+ * @param {string} params.actionType - The type of action
+ * @param {string} [params.changedBy="SYSTEM"] - The user who made the change
+ * @returns {Promise<void>}
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * SPECIFY the input parameters for the SQL query
+ * EXECUTE the SQL query to insert the audit record into the database
+ */
 async function writeAudit({
   auditType = "AUTH",
   tableName,
@@ -74,7 +128,32 @@ async function writeAudit({
       )
     `);
 }
-
+/**
+ * @async @function updateLDAPConfig() updates the LDAP configuration in the database.
+ * @param {Object} params - The parameters for updating the LDAP configuration
+ * @param {string} params.LDAP_URL - The LDAP URL
+ * @param {string} params.LDAP_DOMAIN - The LDAP domain
+ * @param {string} params.LDAP_BASE_DN - The LDAP base DN
+ * @param {string} params.LDAP_BIND_DN - The LDAP bind DN
+ * @param {string} params.LDAP_BIND_PASSWORD - The LDAP bind password
+ * @param {string} params.SITE_USER_ROLE - The site user role
+ * @param {string} params.SITE_ADMIN_ROLE - The site admin role
+ * @param {string} params.LDAP_USER_SYNC_BASE_DN - The LDAP user sync base DN
+ * @param {string} params.LDAP_USER_SEARCH_FILTER - The LDAP user search filter
+ * @param {string} params.MAETS_DMS_ADMIN_ROLE - The MAETS DMS admin role
+ * @param {string} params.MAETS_DMS_USER_ROLE - The MAETS DMS user role
+ * @param {string} params.UPDATED_BY - The user who updated the LDAP configuration
+ * @returns {Object} The result of the update operation
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * RETRIEVE the existing LDAP configuration from the database
+ * IF the existing configuration does not exist, THROW an error
+ * DETERMINE which fields have changed and store them in an array
+ * IF no fields have changed, RETURN an object indicating no update
+ * EXECUTE the SQL query to update the LDAP configuration in the database
+ * LOG the changes in the audit table for each changed field
+ * RETURN an object indicating the update was successful and the changed fields
+ */
 export async function updateLDAPConfig({
   LDAP_URL,
   LDAP_DOMAIN,
@@ -84,6 +163,9 @@ export async function updateLDAPConfig({
   SITE_USER_ROLE,
   SITE_ADMIN_ROLE,
   LDAP_USER_SYNC_BASE_DN,
+  LDAP_USER_SEARCH_FILTER,
+    MAETS_DMS_ADMIN_ROLE,
+    MAETS_DMS_USER_ROLE,
   UPDATED_BY
 }) {
   await poolConnect;
@@ -126,7 +208,9 @@ export async function updateLDAPConfig({
   addChange("SITE_USER_ROLE", existing.SITE_USER_ROLE, SITE_USER_ROLE);
   addChange("SITE_ADMIN_ROLE", existing.SITE_ADMIN_ROLE, SITE_ADMIN_ROLE);
   addChange("LDAP_USER_SYNC_BASE_DN", existing.LDAP_USER_SYNC_BASE_DN, LDAP_USER_SYNC_BASE_DN);
-
+  addChange("LDAP_USER_SEARCH_FILTER", existing.LDAP_USER_SEARCH_FILTER, LDAP_USER_SEARCH_FILTER);
+  addChange("MAETS_DMS_ADMIN_ROLE", existing.MAETS_DMS_ADMIN_ROLE, MAETS_DMS_ADMIN_ROLE);
+addChange("MAETS_DMS_USER_ROLE", existing.MAETS_DMS_USER_ROLE, MAETS_DMS_USER_ROLE);
   if (LDAP_BIND_PASSWORD) {
     changes.push({
       fieldName: "LDAP_BIND_PASSWORD",
@@ -151,6 +235,9 @@ export async function updateLDAPConfig({
     .input("SITE_USER_ROLE", sql.NVarChar(100), SITE_USER_ROLE)
     .input("SITE_ADMIN_ROLE", sql.NVarChar(100), SITE_ADMIN_ROLE)
     .input("LDAP_USER_SYNC_BASE_DN", sql.NVarChar(500), LDAP_USER_SYNC_BASE_DN)
+    .input("LDAP_USER_SEARCH_FILTER", sql.NVarChar(500), LDAP_USER_SEARCH_FILTER || null)
+    .input("MAETS_DMS_ADMIN_ROLE", sql.NVarChar(500), MAETS_DMS_ADMIN_ROLE || null)
+    .input("MAETS_DMS_USER_ROLE", sql.NVarChar(500), MAETS_DMS_USER_ROLE || null)
     .input("UPDATED_BY", sql.NVarChar(100), updatedBy)
     .query(`
       UPDATE dbo.Active_Directory_Settings
@@ -163,6 +250,9 @@ export async function updateLDAPConfig({
         SITE_USER_ROLE = @SITE_USER_ROLE,
         SITE_ADMIN_ROLE = @SITE_ADMIN_ROLE,
         LDAP_USER_SYNC_BASE_DN = @LDAP_USER_SYNC_BASE_DN,
+        LDAP_USER_SEARCH_FILTER = @LDAP_USER_SEARCH_FILTER,
+        MAETS_DMS_ADMIN_ROLE = @MAETS_DMS_ADMIN_ROLE,
+        MAETS_DMS_USER_ROLE = @MAETS_DMS_USER_ROLE,
         UPDATED_BY = @UPDATED_BY,
         UPDATED_AT = SYSDATETIME()
       WHERE Id = 1
@@ -186,7 +276,16 @@ export async function updateLDAPConfig({
     changedFields: changes.map(change => change.fieldName)
   };
 }
-
+/**
+ * @async @function getUserFromLDAP() retrieves a user from the LDAP database.
+ * @param {string} username - The username of the LDAP user
+ * @returns {Object|null} The LDAP user object or null if not found
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * SPECIFY the input parameters for the SQL query
+ * EXECUTE the SQL query to retrieve the user from the LDAP database
+ * RETURN the LDAP user object or null if not found
+ */
 async function getUserFromLDAP(username) {
   await poolConnect;
 
@@ -223,17 +322,17 @@ async function createUserFromLDAP({
     : userRoles ?? null;
 
   const insertResult = await pool.request()
-    .input("username", sql.NVarChar(100), username)
-    .input("displayName", sql.NVarChar(200), displayName || username)
-    .input("email", sql.NVarChar(100), email || "")
-    .input("userRoles", sql.NVarChar(sql.MAX), rolesString)
-    .input("distinguishedName", sql.NVarChar(500), distinguishedName || "")
-    .input("givenName", sql.NVarChar(100), givenName || "")
-    .input("surname", sql.NVarChar(100), surname || "")
-    .input("employeeID", sql.NVarChar(100), employeeID || "")
-    .input("department", sql.NVarChar(150), department || "")
-    .input("managerDN", sql.NVarChar(500), managerDN || "")
-    .input("title", sql.NVarChar(150), title || "")
+    .input("username", sql.NVarChar(100), cleanString(username))
+.input("displayName", sql.NVarChar(200), cleanString(displayName) || cleanString(username))
+.input("email", sql.NVarChar(100), cleanString(email))
+.input("userRoles", sql.NVarChar(sql.MAX), rolesString)
+.input("distinguishedName", sql.NVarChar(500), cleanString(distinguishedName))
+.input("givenName", sql.NVarChar(100), cleanString(givenName))
+.input("surname", sql.NVarChar(100), cleanString(surname))
+.input("employeeID", sql.NVarChar(100), cleanString(employeeID))
+.input("department", sql.NVarChar(150), cleanString(department))
+.input("managerDN", sql.NVarChar(500), cleanString(managerDN))
+.input("title", sql.NVarChar(150), cleanString(title))
     .input("lastLogin", sql.Bit, lastLogin ? 1 : 0)
     .query(`
       INSERT INTO dbo.Users_From_LDAP
@@ -289,7 +388,28 @@ async function createUserFromLDAP({
 
   return newUser;
 }
-
+/**
+ * @async @function updateUserInfoAndLoggedInTime() updates the user information and logged-in time in the LDAP database.
+ * @param {Object} params - The parameters for updating the user information
+ * @param {string} params.username - The username of the LDAP user
+ * @param {string} params.displayName - The display name of the LDAP user
+ * @param {string} params.email - The email of the LDAP user
+ * @param {Array|string} params.userRoles - The roles of the LDAP user
+ * @param {string} [params.distinguishedName] - The distinguished name of the LDAP user
+ * @param {string} [params.givenName] - The given name of the LDAP user
+ * @param {string} [params.surname] - The surname of the LDAP user
+ * @param {string} [params.employeeID] - The employee ID of the LDAP user
+ * @param {string} [params.department] - The department of the LDAP user
+ * @param {string} [params.managerDN] - The manager DN of the LDAP user
+ * @param {string} [params.title] - The title of the LDAP user
+ * @param {string} [params.changedBy="SYSTEM"] - The user who updated the LDAP user information
+ * @returns {Object} The updated LDAP user object
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * SPECIFY the input parameters for the SQL query
+ * EXECUTE the SQL query to update the user information in the LDAP database
+ * RETURN the updated LDAP user object
+ */
 async function updateUserInfoAndLoggedInTime({
   username,
   displayName,
@@ -328,17 +448,17 @@ async function updateUserInfoAndLoggedInTime({
   const oldRoles = user.USER_ROLES ?? null;
 
   const updateResult = await pool.request()
-    .input("username", sql.NVarChar(100), username)
-    .input("displayName", sql.NVarChar(200), displayName || username)
-    .input("email", sql.NVarChar(100), email || "")
-    .input("userRoles", sql.NVarChar(sql.MAX), rolesString)
-    .input("distinguishedName", sql.NVarChar(500), distinguishedName || "")
-    .input("givenName", sql.NVarChar(100), givenName || "")
-    .input("surname", sql.NVarChar(100), surname || "")
-    .input("employeeID", sql.NVarChar(100), employeeID || "")
-    .input("department", sql.NVarChar(150), department || "")
-    .input("managerDN", sql.NVarChar(500), managerDN || "")
-    .input("title", sql.NVarChar(150), title || "")
+  .input("username", sql.NVarChar(100), cleanString(username))
+.input("displayName", sql.NVarChar(200), cleanString(displayName) || cleanString(username))
+.input("email", sql.NVarChar(100), cleanString(email))
+.input("userRoles", sql.NVarChar(sql.MAX), rolesString)
+.input("distinguishedName", sql.NVarChar(500), cleanString(distinguishedName))
+.input("givenName", sql.NVarChar(100), cleanString(givenName))
+.input("surname", sql.NVarChar(100), cleanString(surname))
+.input("employeeID", sql.NVarChar(100), cleanString(employeeID))
+.input("department", sql.NVarChar(150), cleanString(department))
+.input("managerDN", sql.NVarChar(500), cleanString(managerDN))
+.input("title", sql.NVarChar(150), cleanString(title))
     .query(`
       UPDATE dbo.Users_From_LDAP
       SET
@@ -390,7 +510,29 @@ async function updateUserInfoAndLoggedInTime({
 
   return updatedUser;
 }
-
+/**
+ * @async @function upsertUserFromLDAPSync() upserts a user from LDAP synchronization.
+ * @param {Object} params - The parameters for upserting the LDAP user
+ * @param {string} params.username - The username of the LDAP user
+ * @param {string} params.displayName - The display name of the LDAP user
+ * @param {string} params.email - The email of the LDAP user
+ * @param {Array|string} params.userRoles - The roles of the LDAP user
+ * @param {string} [params.distinguishedName] - The distinguished name of the LDAP user
+ * @param {string} [params.givenName] - The given name of the LDAP user
+ * @param {string} [params.surname] - The surname of the LDAP user
+ * @param {string} [params.employeeID] - The employee ID of the LDAP user
+ * @param {string} [params.department] - The department of the LDAP user
+ * @param {string} [params.managerDN] - The manager DN of the LDAP user
+ * @param {string} [params.title] - The title of the LDAP user
+ * @param {string} [params.changedBy="SYSTEM"] - The user who updated the LDAP user information
+ * @returns {Object} The result of the upsert operation
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * RETRIEVE the existing LDAP user from the database
+ * IF the user does not exist, CREATE a new LDAP user
+ * ELSE, UPDATE the existing LDAP user
+ * RETURN the result of the upsert operation
+ */
 async function upsertUserFromLDAPSync({
   username,
   displayName,
@@ -437,17 +579,17 @@ async function upsertUserFromLDAPSync({
   }
 
   const updateResult = await pool.request()
-    .input("username", sql.NVarChar(100), username)
-    .input("displayName", sql.NVarChar(200), displayName || username)
-    .input("email", sql.NVarChar(100), email || "")
-    .input("userRoles", sql.NVarChar(sql.MAX), rolesString)
-    .input("distinguishedName", sql.NVarChar(500), distinguishedName || "")
-    .input("givenName", sql.NVarChar(100), givenName || "")
-    .input("surname", sql.NVarChar(100), surname || "")
-    .input("employeeID", sql.NVarChar(100), employeeID || "")
-    .input("department", sql.NVarChar(150), department || "")
-    .input("managerDN", sql.NVarChar(500), managerDN || "")
-    .input("title", sql.NVarChar(150), title || "")
+    .input("username", sql.NVarChar(100), cleanString(username))
+.input("displayName", sql.NVarChar(200), cleanString(displayName) || cleanString(username))
+.input("email", sql.NVarChar(100), cleanString(email))
+.input("userRoles", sql.NVarChar(sql.MAX), rolesString)
+.input("distinguishedName", sql.NVarChar(500), cleanString(distinguishedName))
+.input("givenName", sql.NVarChar(100), cleanString(givenName))
+.input("surname", sql.NVarChar(100), cleanString(surname))
+.input("employeeID", sql.NVarChar(100), cleanString(employeeID))
+.input("department", sql.NVarChar(150), cleanString(department))
+.input("managerDN", sql.NVarChar(500), cleanString(managerDN))
+.input("title", sql.NVarChar(150), cleanString(title))
     .query(`
       UPDATE dbo.Users_From_LDAP
       SET
@@ -473,7 +615,20 @@ async function upsertUserFromLDAPSync({
     user: updateResult.recordset[0]
   };
 }
-
+/**
+ * @async @function disableUsersMissingFromLDAPSync() disables users missing from LDAP synchronization.
+ * @param {Array} usernames - The usernames of the LDAP users
+ * @param {string} [changedBy="SYSTEM"] - The user who updated the LDAP user information
+ * @returns {number} The number of disabled LDAP users
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * RETRIEVE the existing LDAP users from the database
+ * FOR each existing LDAP user
+ *   IF the user is not in the provided usernames
+ *     DISABLE the user
+ *     WRITE an audit log
+ * RETURN the number of disabled LDAP users
+ */
 async function disableUsersMissingFromLDAPSync(usernames, changedBy = "SYSTEM") {
   await poolConnect;
 
@@ -519,7 +674,29 @@ async function disableUsersMissingFromLDAPSync(usernames, changedBy = "SYSTEM") 
 
   return disabled;
 }
-
+/**
+ * @async @function syncAuthenticatedUser() synchronizes an authenticated user with LDAP.
+ * @param {Object} params - The parameters for synchronizing the LDAP user
+ * @param {string} params.username - The username of the LDAP user
+ * @param {string} params.displayName - The display name of the LDAP user
+ * @param {string} params.email - The email of the LDAP user
+ * @param {Array|string} params.userRoles - The roles of the LDAP user
+ * @param {string} [params.distinguishedName] - The distinguished name of the LDAP user
+ * @param {string} [params.givenName] - The given name of the LDAP user
+ * @param {string} [params.surname] - The surname of the LDAP user
+ * @param {string} [params.employeeID] - The employee ID of the LDAP user
+ * @param {string} [params.department] - The department of the LDAP user
+ * @param {string} [params.managerDN] - The manager DN of the LDAP user
+ * @param {string} [params.title] - The title of the LDAP user
+ * @param {string} [params.changedBy="LOGIN"] - The user who updated the LDAP user information
+ * @returns {Object} The synchronized LDAP user
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * RETRIEVE the existing LDAP user from the database
+ * IF the user does not exist, CREATE a new LDAP user
+ * ELSE, UPDATE the existing LDAP user
+ * RETURN the synchronized LDAP user
+ */
 async function syncAuthenticatedUser({
   username,
   displayName,
@@ -578,7 +755,7 @@ async function syncAuthenticatedUser({
 
   return dbUser;
 }
-
+//.................................EXPORTS..............................................//
 export {
   getLDAPConfig,
   getUserFromLDAP,

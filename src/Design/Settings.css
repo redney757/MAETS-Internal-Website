@@ -606,7 +606,63 @@
   font-size: 12px;
   word-break: break-word;
 }
+/* Settings notification card add-on: append to Design/Settings.css */
+.settingsToggleField {
+  gap: 10px;
+}
 
+.settingsSwitchRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  color: #143d26;
+}
+
+.settingsSwitchRow input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #1f7a3e;
+}
+.settingsRadioRow {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.settingsRadioOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #0b3b24;
+  cursor: pointer;
+}
+.observed-date-inline {
+  margin: 4px 0 0 !important;
+  display: grid !important;
+  grid-template-columns: auto minmax(130px, 1fr);
+  align-items: center;
+  gap: 8px !important;
+  font-size: 12px !important;
+  color: var(--text-muted) !important;
+  font-weight: 900 !important;
+}
+
+.observed-date-inline input {
+  height: 32px !important;
+}
+.settingsRadioOption input {
+  width: 16px;
+  height: 16px;
+  accent-color: #18733b;
+}
+.versionLabel {
+  color: #a3a3a3;
+  bottom: 20px;
+  position: absolute;
+}
 @media (max-width: 900px) {
   .ldapUsersModalGrid {
     grid-template-columns: 1fr;

@@ -3,7 +3,6 @@
   height: 100%;
   min-height: 0;
   padding: 18px;
-  
   box-sizing: border-box;
   overflow: hidden;
   background: #f5f7f5;
@@ -28,6 +27,10 @@
   padding: 4px 0 14px;
   border-bottom: 1px solid #d7dfd8;
   background: transparent;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .dir-header-title {
@@ -36,12 +39,36 @@
   font-weight: 700;
   letter-spacing: -0.4px;
   color: #0b5b2d;
+  display: flex;
+  align-items: center;
+  gap: 9px;
 }
 
 .dir-header-subtitle {
   margin: 6px 0 0;
   font-size: 13px;
   color: #6b746d;
+}
+
+.dir-print-button {
+  min-height: 38px;
+  border: 1px solid #cbd5ce;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b5b2d;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.dir-print-button:hover {
+  background: #0d6e39;
+  color: #ffffff;
+  border-color: #0d6e39;
 }
 
 .dir-content {
@@ -52,6 +79,10 @@
   padding: 18px 0;
   scrollbar-width: thin;
   scrollbar-color: #0d6e39 transparent;
+}
+
+.dir-print-sheet {
+  display: none;
 }
 
 .dir-toolbar {
@@ -78,35 +109,53 @@
 }
 
 .dir-search-row {
-  margin-bottom: 12px;
+  height: 38px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #cbd5ce;
+  border-radius: 7px;
+  background: #ffffff;
+  padding: 0 12px;
+  color: #0d6e39;
 }
 
 #dirSearchInput {
   width: 100%;
-  height: 38px;
-  padding: 0 12px;
+  height: 100%;
+  padding: 0;
   box-sizing: border-box;
-  border: 1px solid #cbd5ce;
-  border-radius: 7px;
-  background: #ffffff;
+  border: none;
+  background: transparent;
   color: #1f2521;
   font-size: 14px;
+  outline: none;
 }
 
 #dirSearchInput::placeholder {
   color: #7d857f;
 }
 
-#dirSearchInput:focus {
-  outline: none;
-  border-color: #0d6e39;
-  box-shadow: 0 0 0 2px rgba(13, 110, 57, 0.12);
+.dir-count {
+  margin-bottom: 10px;
+  color: #6b746d;
+  font-size: 12px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .dir-table-head,
 .dir-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1.4fr) minmax(120px, 1fr) minmax(120px, 1fr) minmax(180px, 1.2fr) minmax(110px, 0.8fr);
+  grid-template-columns:
+    minmax(180px, 1.4fr)
+    minmax(120px, 1fr)
+    minmax(120px, 1fr)
+    minmax(180px, 1.2fr)
+    minmax(110px, 0.8fr);
   align-items: center;
 }
 
@@ -149,18 +198,33 @@
 }
 
 .dir-cell {
+  min-height: 46px;
   padding: 13px 12px;
   font-size: 13px;
   color: #5f6962;
   border-right: 1px solid #e8ece9;
   word-break: break-word;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .dir-cell:last-child {
   border-right: none;
 }
 
+.dir-cell svg {
+  width: 13px;
+  color: #0d6e39;
+  flex-shrink: 0;
+}
+
 .dir-name {
+  font-weight: 700;
+  color: #0b5b2d;
+}
+
+.dir-extension {
   font-weight: 700;
   color: #0b5b2d;
 }
@@ -175,9 +239,9 @@
 }
 
 .dir-state-icon {
-  font-size: 34px;
+  font-size: 30px;
   margin-bottom: 8px;
-  opacity: 0.7;
+  color: #0d6e39;
 }
 
 .dir-state-card p {
@@ -195,6 +259,7 @@
   color: #7a837c;
 }
 
+.dir-state-error .dir-state-icon,
 .dir-state-error p {
   color: #8b2f2f;
 }
@@ -213,10 +278,16 @@
 
   .dir-header {
     padding: 4px 0 12px;
+    flex-direction: column;
   }
 
   .dir-header-title {
     font-size: 24px;
+  }
+
+  .dir-print-button {
+    width: 100%;
+    justify-content: center;
   }
 
   .dir-content {
@@ -239,6 +310,7 @@
     border-right: none;
     border-bottom: 1px solid #e8ece9;
     padding: 10px 12px;
+    align-items: flex-start;
   }
 
   .dir-cell:last-child {
@@ -248,11 +320,204 @@
   .dir-cell::before {
     content: attr(data-label);
     display: block;
-    margin-bottom: 4px;
+    min-width: 80px;
+    margin-right: 8px;
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.3px;
     text-transform: uppercase;
     color: #7b847d;
+  }
+}
+
+@media print {
+  @page {
+    size: Letter portrait;
+    margin: 0.45in;
+  }
+
+  html,
+  body,
+  #root {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .dir-print-sheet,
+  .dir-print-sheet * {
+    visibility: visible !important;
+  }
+
+  .dir-print-sheet {
+    display: block !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+  }
+
+  .dir-header,
+  .dir-toolbar,
+  .dir-list,
+  .dir-page > :not(.dir-shell) {
+    display: none !important;
+  }
+
+  .dir-page,
+  .dir-shell,
+  .dir-content {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .dir-print-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: flex-start !important;
+    gap: 0.18in !important;
+    margin: 0 0 0.12in !important;
+    padding: 0 0 0.08in !important;
+    border-bottom: 2.5px solid #0b5b2d !important;
+  }
+
+  .dir-print-header img {
+    width: 1.25in !important;
+    height: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  .dir-print-header > div {
+    text-align: right !important;
+    align-self:center !important;
+  }
+
+  .dir-print-header h1 {
+    margin: 0 !important;
+    font-size: 18px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    color: #0b5b2d !important;
+
+  }
+
+  .dir-print-header p {
+    margin: 5px 0 0 !important;
+    font-size: 12px !important;
+    line-height: 1.1 !important;
+    font-weight: 800 !important;
+    color: #111111 !important;
+    display: none !important;
+  }
+
+  .dir-print-header small {
+    display: block !important;
+    margin-top: 5px !important;
+    font-size: 11px !important;
+    line-height: 1.1 !important;
+    color: #555555 !important;
+  }
+
+  .dir-print-table {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+    border: 2px solid #c8d3cb !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+
+  .dir-print-table thead th {
+    background: #0b5b2d !important;
+    color: #ffffff !important;
+    font-size: 11px !important;
+    line-height: 1 !important;
+    font-weight: 900 !important;
+    padding: 4px 5px !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.2) !important;
+    text-align: left !important;
+  }
+
+  .dir-print-table thead th:last-child {
+    border-right: none !important;
+    text-align: center !important;
+  }
+
+  .dir-print-table tbody td {
+    font-size: 11px !important;
+    line-height: 1.5 !important;
+    padding: 2.4px 5px !important;
+    border-right: 1px solid #d7e0da !important;
+    border-top: 1px solid #dfe7e2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    color: #111111 !important;
+  }
+
+  .dir-print-table tbody td:last-child {
+    border-right: none !important;
+    text-align: center !important;
+    font-weight: 900 !important;
+  }
+
+  .dir-print-table tbody tr:nth-child(even) td {
+    background: #f6f8f7 !important;
+  }
+
+  .dir-print-table tbody td:first-child {
+    color: #0b5b2d !important;
+    font-weight: 900 !important;
+  }
+
+  .dir-print-table th:nth-child(1),
+  .dir-print-table td:nth-child(1) {
+    width: 21% !important;
+  }
+
+  .dir-print-table th:nth-child(2),
+  .dir-print-table td:nth-child(2) {
+    width: 14% !important;
+  }
+
+  .dir-print-table th:nth-child(3),
+  .dir-print-table td:nth-child(3) {
+    width: 14% !important;
+  }
+
+  .dir-print-table th:nth-child(4),
+  .dir-print-table td:nth-child(4) {
+    width: 41% !important;
+  }
+
+  .dir-print-table th:nth-child(5),
+  .dir-print-table td:nth-child(5) {
+    width: 10% !important;
+    text-align: center !important;
   }
 }

@@ -95,7 +95,150 @@
   background: var(--nav-active);
   color: #ffffff;
 }
+.navigationLink.Messaging {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 
+.navigationLink.Messaging .navText {
+  flex: 1;
+}
+.notification-permission-nudge {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #143d26;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
+  font-weight: 700;
+}
+
+.notification-permission-nudge button {
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 12px;
+  font-weight: 800;
+  cursor: pointer;
+  background: #1f7a43;
+  color: white;
+}
+.notification-permission-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: grid;
+  place-items: center;
+
+  background: rgba(4, 43, 26, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.notification-permission-modal {
+  width: min(460px, calc(100vw - 32px));
+
+  background: #ffffff;
+  color: #143d26;
+
+  border-radius: 22px;
+  padding: 28px;
+
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
+
+  text-align: center;
+}
+
+.notification-permission-icon {
+  width: 62px;
+  height: 62px;
+
+  margin: 0 auto 16px;
+
+  border-radius: 999px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eaf7ef;
+  color: #1f7a43;
+
+  font-size: 26px;
+}
+
+.notification-permission-modal h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  color: #042b1a;
+}
+
+.notification-permission-modal p {
+  margin: 0;
+  color: #52665b;
+  line-height: 1.5;
+}
+
+.notification-edge-note {
+  margin-top: 18px;
+  padding: 12px 14px;
+
+  border-radius: 14px;
+
+  background: #f3f8f4;
+  color: #244832;
+
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.notification-permission-actions {
+  margin-top: 22px;
+
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.notification-primary-button,
+.notification-secondary-button {
+  min-height: 42px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 16px;
+
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.notification-primary-button {
+  background: #1f7a43;
+  color: #ffffff;
+}
+
+.notification-secondary-button {
+  background: #eef5f0;
+  color: #143d26;
+}
+
+.notification-permission-modal small {
+  display: block;
+  margin-top: 14px;
+  color: #6b7a70;
+}
+.notification-permission-nudge button:last-child {
+  background: #eef5f0;
+  color: #143d26;
+}
 .navigationLink svg {
   min-width: 18px;
   font-size: 16px;
@@ -209,3 +352,23 @@
 hr {
   opacity: 0;
 }
+.messages-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 6px;
+  margin-left: auto;
+
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+

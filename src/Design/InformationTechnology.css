@@ -1,0 +1,554 @@
+.information-technology-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  height: 100%;
+
+  padding: clamp(14px, 1.8vw, 22px);
+  box-sizing: border-box;
+
+  background: #f3f6f4;
+}
+
+.information-technology-shell {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+
+.information-technology-header {
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: left;
+  gap: 18px;
+
+  padding: 15px 17px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+
+  box-shadow:
+    0 3px 10px
+    rgba(16, 32, 24, 0.04);
+}
+
+.information-technology-back {
+  min-height: 34px;
+  flex-shrink: 0;
+    width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 11px;
+
+  border: 1px solid var(--border);
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: var(--green-dark);
+
+  cursor: pointer;
+
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.information-technology-back:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.information-technology-heading {
+  min-width: 0;
+}
+
+.information-technology-heading h1 {
+  margin: 0;
+
+  color: var(--green-dark);
+
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  line-height: 1.15;
+}
+
+.information-technology-heading p {
+  max-width: 900px;
+
+  margin: 5px 0 0;
+
+  color: var(--text-muted);
+
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ============================================================
+   ALERT
+   ============================================================ */
+
+.information-technology-alert {
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #d9a0a0;
+  border-radius: 8px;
+
+  background: #fff4f4;
+  color: #803232;
+
+  font-size: 12px;
+}
+
+.information-technology-alert span {
+  flex: 1;
+}
+
+.information-technology-alert button {
+  min-height: 31px;
+
+  padding: 0 11px;
+
+  border: 1px solid #c58080;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #803232;
+
+  cursor: pointer;
+
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.information-technology-alert button:hover {
+  background: #803232;
+  border-color: #803232;
+  color: #ffffff;
+}
+
+/* ============================================================
+   SUMMARY
+   ============================================================ */
+
+.information-technology-summary {
+  flex-shrink: 0;
+
+  display: grid;
+  grid-template-columns:
+    repeat(6, minmax(0, 1fr));
+
+  gap: 8px;
+}
+
+.information-technology-summary-item {
+  min-width: 0;
+  min-height: 85px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 9px 10px;
+
+  border: 1px solid var(--border);
+  border-radius: 9px;
+
+  background: var(--surface);
+
+  box-shadow:
+    0 2px 7px
+    rgba(16, 32, 24, 0.03);
+}
+
+.information-technology-summary-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 8px;
+
+  background: #eaf2ed;
+  color: var(--green);
+
+  font-size: 13px;
+}
+
+.information-technology-summary-item > div:last-child {
+  min-width: 0;
+}
+
+.information-technology-summary-item span {
+  display: block;
+
+  overflow: hidden;
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.information-technology-summary-item strong {
+  display: block;
+
+  margin-top: 1px;
+
+  color: var(--green-dark);
+
+  font-size: 18px;
+  font-weight: 800;
+}
+
+/* ============================================================
+   MODULE SECTION
+   ============================================================ */
+
+.information-technology-modules {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow: hidden;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+
+  box-shadow:
+    0 3px 10px
+    rgba(16, 32, 24, 0.04);
+}
+
+.information-technology-section-heading {
+  flex-shrink: 0;
+
+  padding: 11px 14px;
+
+  border-bottom: 1px solid var(--border);
+
+  background: #f8faf8;
+}
+
+.information-technology-section-heading h2 {
+  margin: 0;
+
+  color: var(--green-dark);
+
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.information-technology-section-heading p {
+  margin: 3px 0 0;
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+}
+
+/* ============================================================
+   MODULE GRID
+   ============================================================ */
+
+.information-technology-module-grid {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+
+  display: grid;
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+  grid-auto-rows:
+    minmax(120px, 1fr);
+
+  gap: 12px;
+
+  padding: 14px;
+
+  overflow-y: auto;
+
+  background: #f6f8f6;
+}
+
+/* ============================================================
+   MODULE CARDS
+   ============================================================ */
+
+.information-technology-module-card {
+  min-width: 0;
+  min-height: 0;
+
+  position: relative;
+
+  display: grid;
+  grid-template-columns:
+    42px
+    minmax(0, 1fr)
+    auto;
+
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 16px;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+  color: inherit;
+
+  cursor: pointer;
+
+  font: inherit;
+  text-align: left;
+
+  box-shadow:
+    0 2px 7px
+    rgba(16, 32, 24, 0.04);
+
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.information-technology-module-card:hover {
+  transform: translateY(-2px);
+
+  border-color: #b9c9be;
+
+  background: #fbfdfb;
+
+  box-shadow:
+    0 7px 18px
+    rgba(16, 32, 24, 0.08);
+}
+
+.information-technology-module-card:focus-visible {
+  outline: 3px solid
+    rgba(13, 110, 57, 0.18);
+
+  outline-offset: 2px;
+}
+
+.information-technology-module-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border-radius: 9px;
+
+  background: #eaf2ed;
+  color: var(--green);
+
+  font-size: 15px;
+}
+
+.information-technology-module-content {
+  min-width: 0;
+}
+
+.information-technology-module-content h3 {
+  margin: 1px 0 5px;
+
+  color: var(--green-dark);
+
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.information-technology-module-content p {
+  display: -webkit-box;
+
+  overflow: hidden;
+
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+  line-height: 1.45;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.information-technology-module-arrow {
+  align-self: center;
+
+  margin-left: 4px;
+
+  color: #91a097;
+
+  font-size: 11px;
+
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.information-technology-module-card:hover
+.information-technology-module-arrow {
+  color: var(--green);
+  transform: translateX(3px);
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+
+.information-technology-module-grid::-webkit-scrollbar {
+  width: 9px;
+}
+
+.information-technology-module-grid::-webkit-scrollbar-track {
+  background: #edf1ee;
+}
+
+.information-technology-module-grid::-webkit-scrollbar-thumb {
+  border: 2px solid #edf1ee;
+  border-radius: 999px;
+
+  background: #afbeb4;
+}
+
+.information-technology-module-grid::-webkit-scrollbar-thumb:hover {
+  background: #879b8e;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1400px) {
+  .information-technology-module-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1300px) {
+  .information-technology-summary {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .information-technology-module-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .information-technology-page {
+    height: auto;
+    min-height: 100%;
+  }
+
+  .information-technology-shell {
+    height: auto;
+  }
+
+  .information-technology-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .information-technology-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .information-technology-modules {
+    min-height: auto;
+  }
+
+  .information-technology-module-grid {
+    overflow: visible;
+
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .information-technology-module-card {
+    min-height: 110px;
+  }
+}
+
+@media (max-width: 500px) {
+  .information-technology-page {
+    padding: 12px;
+  }
+
+  .information-technology-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .information-technology-module-grid {
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .information-technology-module-card {
+    grid-template-columns:
+      38px
+      minmax(0, 1fr)
+      auto;
+
+    padding: 13px;
+  }
+
+  .information-technology-module-icon {
+    width: 38px;
+    height: 38px;
+
+    font-size: 14px;
+  }
+}

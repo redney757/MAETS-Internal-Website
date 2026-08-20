@@ -1,6 +1,21 @@
 import { sql, pool, poolConnect } from "../Client.js";
-
-async function insertAudit({
+/**
+ * @async @function insertAudit() inserts an audit record into the Application_Audit table in the database.
+ * @param {Object} params - The parameters for the audit record
+ * @param {string} params.auditType - The type of audit (default: "LANDING")
+ * @param {string} params.tableName - The name of the table being audited (default: "Landing_Quick_Access_Links")
+ * @param {string|number} params.recordId - The ID of the record being audited
+ * @param {string} params.fieldName - The name of the field being audited
+ * @param {string|null} params.oldValue - The old value of the field (default: null)
+ * @param {string|null} params.newValue - The new value of the field (default: null)
+ * @param {string} params.actionType - The type of action performed (e.g., "INSERT", "UPDATE", "DELETE")
+ * @param {string} params.changedBy - The user who made the change (default: "SYSTEM")
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * SPECIFY the input parameters for the SQL query using the provided parameters
+ * EXECUTE the SQL query to insert an audit record into the Application_Audit table with the provided parameters
+ */
+export async function insertAudit({
   auditType = "LANDING",
   tableName = "Landing_Quick_Access_Links",
   recordId,
@@ -44,7 +59,15 @@ async function insertAudit({
       )
     `);
 }
-
+/**
+ * @async @function getQuickAccessLinks() retrieves all quick access links from the database.
+ * @returns {Array} An array of quick access link objects
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * EXECUTE the SQL query to retrieve all quick access links
+ * MAP the result set to an array of quick access link objects
+ * RETURN the array of quick access link objects
+ */
 export async function getQuickAccessLinks() {
   await poolConnect;
 
@@ -73,7 +96,23 @@ export async function getQuickAccessLinks() {
     uploadedAt: row.UPLOADED_AT
   }));
 }
-
+/**
+ * @async @function createQuickAccessLink() creates a new quick access link in the database and logs the action in the audit table.
+ * @param {Object} params - The parameters for the new quick access link
+ * @param {string} params.title - The title of the quick access link
+ * @param {string} params.subtitle - The subtitle of the quick access link
+ * @param {string} params.url - The URL of the quick access link
+ * @param {string} [params.imageUrl] - The URL of the image for the quick access link
+ * @param {Object} [params.file] - The file object containing image data
+ * @param {string} [params.createdBy="SYSTEM"] - The user who created the quick access link
+ * @returns {Object} The created quick access link object
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * SPECIFY the input parameters for the SQL query using the provided parameters
+ * EXECUTE the SQL query to insert a new quick access link
+ * LOG the action in the audit table with old and new values
+ * RETURN the created quick access link object
+ */
 export async function createQuickAccessLink({
   title,
   subtitle,
@@ -132,7 +171,15 @@ export async function createQuickAccessLink({
 
   return created;
 }
-
+/**
+ * @async @function getQuickAccessImage() retrieves the image data and MIME type for a specific quick access link from the database.
+ * @param {number} id - The ID of the quick access link to retrieve
+ * @returns {Object} An object containing the image data and MIME type
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * EXECUTE the SQL query to retrieve the image data and MIME type for the specified quick access link
+ * RETURN the retrieved image data and MIME type
+ */
 export async function getQuickAccessImage(id) {
   await poolConnect;
 
@@ -148,7 +195,19 @@ export async function getQuickAccessImage(id) {
 
   return result.recordset[0] || null;
 }
-
+/**
+ * @async @function deleteQuickAccessLink() deletes an existing quick access link from the database and logs the action in the audit table.
+ * @param {number} id - The ID of the quick access link to delete
+ * @param {string} [changedBy="SYSTEM"] - The user who made the change
+ * @returns {number} The number of rows affected by the delete operation
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * QUERY the database to check if the quick access link exists
+ * IF the quick access link does not exist, RETURN 0
+ * EXECUTE the SQL query to delete the existing quick access link
+ * LOG the action in the audit table with old and new values
+ * RETURN the number of rows affected by the delete operation
+ */
 export async function deleteQuickAccessLink(id, changedBy = "SYSTEM") {
   await poolConnect;
 
@@ -186,7 +245,28 @@ export async function deleteQuickAccessLink(id, changedBy = "SYSTEM") {
 
   return result.rowsAffected[0];
 }
-
+/**
+ * @async @function updateQuickAccessLink() updates an existing quick access link in the database and logs the action in the audit table.
+ * @param {Object} params - The parameters for updating the quick access link
+ * @param {number} params.id - The ID of the quick access link to update
+ * @param {string} [params.title] - The new title of the quick access link
+ * @param {string} [params.subtitle] - The new subtitle of the quick access link
+ * @param {string} [params.url] - The new URL of the quick access link
+ * @param {string} [params.imageUrl] - The new URL of the image for the quick access link
+ * @param {Object} [params.file] - The file object containing new image data
+ * @param {string} [params.changedBy="SYSTEM"] - The user who made the change
+ * @returns {Object} An object indicating whether the update was successful and the fields that were changed
+ * Pseudocode:
+ * WAIT for database connection pool to be ready
+ * QUERY the database to check if the quick access link exists
+ * IF the quick access link does not exist, THROW an error
+ * DETERMINE which fields have changed
+ * IF no fields have changed, RETURN an object indicating no update
+ * 
+ * EXECUTE the SQL query to update the quick access link
+ * LOG the changes in the audit table
+ * RETURN an object indicating the update was successful and the changed fields
+ */
 export async function updateQuickAccessLink({
   id,
   title,
@@ -213,7 +293,14 @@ export async function updateQuickAccessLink({
   }
 
   const changes = [];
-
+/**
+ * @function addChange() adds a change record to the changes array if the old and new values are different.
+ * @param {string} fieldName - The name of the field being changed
+ * @param {string|null} oldValue - The old value of the field
+ * @param {string|null} newValue - The new value of the field
+ * Pseudocode:
+ * IF oldValue is not equal to newValue, ADD a change record to the changes array with the field name, old value, and new value
+ */
   function addChange(fieldName, oldValue, newValue) {
     const oldText = oldValue ?? "";
     const newText = newValue ?? "";

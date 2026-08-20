@@ -25,7 +25,7 @@ function Login() {
   }, [navigate, setUser]);
 
   const handleADFSLogin = () => {
-    window.location.href = "http://localhost:3001/auth/login";
+    window.location.href = "https://intweb.maets.net:3001/auth/login";
   };
 
   if (checkingSession) {

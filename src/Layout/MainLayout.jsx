@@ -1,191 +1,258 @@
-
-import '../Design/MainLayout.css'
-import Logo from '../assets/Logo.avif'
-import { Link, replace } from "react-router";
+import "../Design/MainLayout.css";
+import Logo from "../assets/Logo.avif";
+import { NavLink } from "react-router-dom";
 import { useAuth } from "../../Context/Context";
-import { useNavigate } from 'react-router'
-import { useEffect } from 'react';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-
-
-
+import MessagesBadge from "../Content/MessagesBadge";
 
 function MainLayout() {
-        const { user, logout } = useAuth();
+  const {
+    user,
+    login,
+    logout,
+    canAccessDMS
+  } = useAuth();
 
-        const handleLogout = async () => {
-                try { 
-                        console.log("Logging out user:", user);
-                        await logout();
-                } catch (err) {
-                        console.error("Logout failed:", err);
-                }
-        
-        };
-        const navLinks = {
-                '/': '.navigationLink.home',
-                '/home': '.navigationLink.openkm',
-                '/directory': '.navigationLink.directory',
-                '/inventory-management' : '.navigationLink.inventory',
-                '/myAccount': '.navigationLink.myAccount',
-                '/settings': '.navigationLink.settings',
-                '/login': '.navigationLink.login'
-        };
+  async function handleLogout() {
+    try {
+      console.log("Logging out user:", user);
+      await logout();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  }
 
-        const currentPath = window.location.pathname;
-        const selectedSelector = navLinks[currentPath];
-        if (selectedSelector) {
-                document.querySelectorAll('.navigationLink').forEach(link => {
-                        link.classList.remove('selected');
-                });
-                const selectedLink = document.querySelector(selectedSelector);
-                if (selectedLink) {
-                        selectedLink.classList.add('selected');
-                }
-        }
+  function getNavLinkClass({ isActive }) {
+    return isActive
+      ? "navigationLink selected"
+      : "navigationLink";
+  }
 
-        useEffect(()=> {
-        
-                
-        },[window.location.pathname])
+  function getNamedNavLinkClass(name) {
+    return ({ isActive }) =>
+      isActive
+        ? `navigationLink ${name} selected`
+        : `navigationLink ${name}`;
+  }
 
-     
- return (
+  function toggleNavigation() {
+    const sideNav =
+      document.querySelector(".sideNAVDiv");
+
+    const navigationLinks =
+      document.querySelectorAll(".navigationLink");
+
+    const rootElement =
+      document.getElementById("root");
+
+    const collapseButton =
+      document.getElementById("collapseNavButton");
+
+    if (
+      !sideNav ||
+      !rootElement ||
+      !collapseButton
+    ) {
+      return;
+    }
+
+    sideNav.classList.toggle("collapsed");
+
+    const isCollapsed =
+      sideNav.classList.contains("collapsed");
+
+    rootElement.classList.toggle(
+      "collapsed",
+      isCollapsed
+    );
+
+    navigationLinks.forEach(link => {
+      link.classList.toggle(
+        "collapsed",
+        isCollapsed
+      );
+    });
+
+    collapseButton.innerHTML =
+      isCollapsed ? "&rarr;" : "&larr;";
+  }
+
+  const username = String(
+    user?.username ||
+    user?.AD_USERNAME ||
+    ""
+  ).toLowerCase();
+
+  const canAccessDepartments =
+    username === "readmin" ||
+    username === "ntadmin";
+
+  return (
     <>
-    
-        
-        <header id='headerDiv' className='header'>
-                <div id='logoDiv'>
-                        <img id='MAETSLOGO' src={Logo} alt='MAETS LOGO'/>
+      <header
+        id="headerDiv"
+        className="header"
+      >
+        <div id="logoDiv">
+          <img
+            id="MAETSLOGO"
+            src={Logo}
+            alt="MAETS logo"
+          />
+        </div>
+      </header>
+
+      <div className="sideNAVDiv nav">
+        <div id="closeButtonWrapper">
+          <button
+            id="collapseNavButton"
+            type="button"
+            onClick={toggleNavigation}
+            aria-label="Collapse navigation"
+          >
+            &larr;
+          </button>
+        </div>
+
+        <div id="navWrapper">
+          <nav id="mainNav">
+            <NavLink
+              className={getNamedNavLinkClass("home")}
+              to="/"
+              end
+            >
+              <FontAwesomeIcon icon="home" />
+
+              <span className="navText">
+                Dashboard
+              </span>
+            </NavLink>
+
+            <NavLink
+              className={getNamedNavLinkClass("directory")}
+              to="/directory"
+            >
+              <FontAwesomeIcon icon="contact-book" />
+
+              <span className="navText">
+                Directory
+              </span>
+            </NavLink>
+
+            {user && canAccessDMS() && (
+              <NavLink
+                className={getNamedNavLinkClass("DMS")}
+                to="/document-management"
+              >
+                <FontAwesomeIcon icon="file" />
+
+                <span className="navText">
+                  MAETS DMS
+                </span>
+              </NavLink>
+            )}
+
+            {user && (
+              <NavLink
+                className={getNamedNavLinkClass("messaging")}
+                to="/messages"
+              >
+                <FontAwesomeIcon icon="envelope" />
+
+                <span className="navText">
+                  Messaging
+                </span>
+
+                <MessagesBadge />
+              </NavLink>
+            )}
+
+            {canAccessDepartments && (
+              <NavLink
+                className={getNamedNavLinkClass("departments")}
+                to="/departments"
+              >
+                <FontAwesomeIcon icon="building" />
+
+                <span className="navText">
+                  Departments
+                </span>
+              </NavLink>
+            )}
+
+            {canAccessDepartments && (
+              <NavLink
+                className={getNamedNavLinkClass("certificates")}
+                to="/certificates"
+              >
+                <FontAwesomeIcon icon="certificate" />
+
+                <span className="navText">
+                  Certificates
+                </span>
+              </NavLink>
+            )}
+
+            {user ? (
+              <div id="accountLogoutDiv">
+                <div id="navLinkWrapper">
+                  <NavLink
+                    className={getNamedNavLinkClass("myAccount")}
+                    to="/myAccount"
+                  >
+                    <FontAwesomeIcon icon="user" />
+
+                    <span className="navText">
+                      Account
+                    </span>
+                  </NavLink>
+
+                  <NavLink
+                    className={getNamedNavLinkClass("settings")}
+                    to="/settings"
+                  >
+                    <FontAwesomeIcon icon="cog" />
+
+                    <span className="navText">
+                      Settings
+                    </span>
+                  </NavLink>
                 </div>
-        </header>
-    
-    <div className='sideNAVDiv nav'>
-        <div id='closeButtonWrapper'>
-        <button id='collapseNavButton' onClick={()=> {
-                        const getSideNav = document.querySelector('.sideNAVDiv');
-                        const getNavLinks = document.querySelectorAll('.navigationLink');
-                        const getRootElement = document.getElementById('root');
-                        const collapseNavButton = document.getElementById('collapseNavButton');
-                        getSideNav.classList.toggle('collapsed');
-                      
-                        if(getSideNav.classList.contains('collapsed')) {
-                                getRootElement.classList.add('collapsed')
-                                collapseNavButton.innerHTML = '&rarr;';
-                                getNavLinks.forEach(link => {
-                                        link.classList.add('collapsed');
-                                });
-                        } else {
-                                getRootElement.classList.remove('collapsed')
-                                collapseNavButton.innerHTML = '&larr;';
-                                getNavLinks.forEach(link => {
-                                        link.classList.remove('collapsed');
-                                });
-                        }
-                }}>&larr;</button>
+
+                <button
+                  type="button"
+                  className="navigationLink logout"
+                  onClick={handleLogout}
+                >
+                  <FontAwesomeIcon icon="sign-out-alt" />
+
+                  <span className="navText">
+                    Logout
+                  </span>
+                </button>
+              </div>
+            ) : (
+              <div id="loginDiv">
+                <hr />
+
+                <button
+                  type="button"
+                  className="navigationLink login"
+                  onClick={login}
+                >
+                  <FontAwesomeIcon icon="sign-in-alt" />
+
+                  <span className="navText">
+                    Login
+                  </span>
+                </button>
+              </div>
+            )}
+          </nav>
         </div>
-        <div id='navWrapper'>
-                 <nav id='mainNav'>
-                <Link className='navigationLink home' to='/'>
-                        <FontAwesomeIcon icon="home" />
-                        <span className='navText'>Dashboard</span>
-                </Link>
-                
-                <Link className='navigationLink directory' to='/directory'>
-                        <FontAwesomeIcon icon="contact-book"/>
-                        <span className='navText'>Directory</span>
-                </Link>
-                 {user ? console.log("User in MainLayout:", user): console.log("No user in MainLayout")}
-                {
-                       
-                        user ? (
-                                <Link className='navigationLink inventory' to='/inventory-management'>
-                                        <FontAwesomeIcon icon="boxes"/>
-                                        <span className='navText'>Inventory</span>
-                                </Link>
-                        ) : (
-                                null
-                        )}
-                
-                
-
-             
-                 {user ? console.log("User in MainLayout:", user): console.log("No user in MainLayout")}
-                {
-                       
-                        user ? (
-                                
-                                <div id='accountLogoutDiv'>
-                                        
-                                       
-                                        <div id='navLinkWrapper'>
-                                                <Link className='navigationLink myAccount' to='/myAccount'>
-                                                        <FontAwesomeIcon icon="user"/>
-                                                        <span className='navText'>Account</span>
-                                                </Link>
-                                                <Link className='navigationLink settings' to='/settings'><FontAwesomeIcon icon="cogs"/> <span className='navText'>Settings</span></Link>
-
-                                        </div>
-                                        <button className='navigationLink logout' onClick={handleLogout}>
-                                                <FontAwesomeIcon icon="sign-out-alt"/>
-                                                <span className='navText'>Logout</span>
-                                        </button>
-                                </div>
-                        ):(
-                                <div id='loginDiv'>
-                                        <hr></hr>
-                                     
-                                <Link className='navigationLink login' to='/login'>Login</Link>
-                                </div>
-                        )
-
-                }
-               
-             
-                
-        </nav> 
-        </div>
-         
-        
-    </div>
-    {/* <div id='headerDiv'>
-         <header>
-
-    <div id='logoDiv'>
-            <img id='MAETSLOGO' src={Logo} alt='MAETS LOGO'/>
-    </div>
-          <nav>
-                <Link className='navigationLink' to='/'>Home</Link>
-                <Link className='navigationLink' to='/about'>About</Link>
-                <Link className='navigationLink' to='/home'>OpenKM</Link>
-                <Link className='navigationLink' to='/directory'>Directory</Link>
-                 {user ? console.log("User in MainLayout:", user): console.log("No user in MainLayout")}
-                {
-                       
-                        user ? (
-                                <>
-                                <Link className='navigationLink' to='/myAccount'>Account</Link>
-                                <button onClick={handleLogout}>Logout</button>
-                                
-                                </>
-                        ):(
-                                <>
-                                <Link className='navigationLink' to='/api/login'>Login</Link>
-                                </>
-                        )
-
-                }
-               
-             
-                
-        </nav> 
-    </header> */}
-           
-    
-    
+      </div>
     </>
- )
-  
+  );
 }
 
-export default MainLayout
+export default MainLayout;

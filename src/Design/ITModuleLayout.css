@@ -1,0 +1,132 @@
+.it-module-shell {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.it-module-header {
+  flex-shrink: 0;
+  padding: 0 0 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.it-module-back-button {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--green-dark);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.it-module-back-button:hover {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.it-module-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.it-module-heading-icon {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d6dfd9;
+  border-radius: 10px;
+  background: #eaf2ed;
+  color: var(--green-dark);
+  font-size: 17px;
+}
+
+.it-module-heading h1 {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: clamp(23px, 2.7vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.45px;
+  line-height: 1.15;
+}
+
+.it-module-heading p {
+  max-width: 850px;
+  margin: 5px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.it-module-content {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.it-module-placeholder-page {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  padding: clamp(14px, 2vw, 24px);
+  box-sizing: border-box;
+  background: #f3f6f4;
+}
+
+.it-module-placeholder {
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.it-module-placeholder h2 {
+  margin: 0;
+  color: var(--green-dark);
+  font-size: 18px;
+}
+
+.it-module-placeholder p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .it-module-heading {
+    align-items: flex-start;
+  }
+
+  .it-module-heading-icon {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+    font-size: 15px;
+  }
+
+  .it-module-heading h1 {
+    font-size: 23px;
+  }
+}

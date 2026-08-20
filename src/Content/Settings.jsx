@@ -2,11 +2,12 @@ import "../Design/Settings.css";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "../../Context/Context";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useContext } from "react";
+import { AuthContext } from "../../Context/Context";
 import api from "../API/api.js";
 
 function Settings() {
-  const { ldapConfig, user, canEditLDAPSettings, isSiteAdmin } = useAuth();
-
+  const { ldapConfig, user, isSiteAdmin} = useAuth();
   const [isEditing, setIsEditing] = useState(false);
   const [viewingPassword, setViewingPassword] = useState(false);
 
@@ -20,34 +21,40 @@ function Settings() {
   const [users, setUsers] = useState([]);
   const [userSearch, setUserSearch] = useState("");
   const [selectedLDAPUser, setSelectedLDAPUser] = useState(null);
-  const [selectedUserDetails, setSelectedUserDetails] = useState(null);
   const [selectedUserLoading, setSelectedUserLoading] = useState(false);
+
+  const [messageUsers, setMessageUsers] = useState([]);
+  const [notificationSettings, setNotificationSettings] = useState(null);
+  const [notificationSaving, setNotificationSaving] = useState(false);
+  const [notificationError, setNotificationError] = useState("");
 
   const [form, setForm] = useState({
     LDAP_URL: "",
     LDAP_DOMAIN: "",
     LDAP_BASE_DN: "",
     LDAP_USER_SYNC_BASE_DN: "",
+    LDAP_USER_SEARCH_FILTER: "",
+    MAETS_DMS_ADMIN_ROLE: "",
+    MAETS_DMS_USER_ROLE: "",
     LDAP_BIND_DN: "",
     LDAP_BIND_PASSWORD: "",
     SITE_USER_ROLE: "",
     SITE_ADMIN_ROLE: ""
   });
 
-  useEffect(() => {
-    if (!ldapConfig) return;
+  const currentMessageUser = useMemo(() => {
+    if (!user || messageUsers.length === 0) return null;
 
-    setForm({
-      LDAP_URL: ldapConfig.LDAP_URL ?? "",
-      LDAP_DOMAIN: ldapConfig.LDAP_DOMAIN ?? "",
-      LDAP_BASE_DN: ldapConfig.LDAP_BASE_DN ?? "",
-      LDAP_USER_SYNC_BASE_DN: ldapConfig.LDAP_USER_SYNC_BASE_DN ?? "",
-      LDAP_BIND_DN: ldapConfig.LDAP_BIND_DN ?? "",
-      LDAP_BIND_PASSWORD: ldapConfig.LDAP_BIND_PASSWORD ?? "",
-      SITE_USER_ROLE: ldapConfig.SITE_USER_ROLE ?? "",
-      SITE_ADMIN_ROLE: ldapConfig.SITE_ADMIN_ROLE ?? ""
-    });
-  }, [ldapConfig]);
+    const username = String(user.username || user.AD_USERNAME || "").toLowerCase();
+    const email = String(user.email || user.EMAIL || "").toLowerCase();
+    const displayName = String(user.displayName || user.DISPLAY_NAME || "").toLowerCase();
+
+    return messageUsers.find(item =>
+      String(item.AD_USERNAME || "").toLowerCase() === username ||
+      String(item.EMAIL || "").toLowerCase() === email ||
+      String(item.DISPLAY_NAME || "").toLowerCase() === displayName
+    );
+  }, [user, messageUsers]);
 
   const filteredUsers = useMemo(() => {
     const term = userSearch.toLowerCase().trim();
@@ -62,6 +69,119 @@ function Settings() {
       item.TITLE?.toLowerCase().includes(term)
     );
   }, [users, userSearch]);
+
+
+  useEffect(() => {
+    if (!ldapConfig) return;
+
+    setForm({
+      LDAP_URL: ldapConfig.LDAP_URL ?? "",
+      LDAP_DOMAIN: ldapConfig.LDAP_DOMAIN ?? "",
+      LDAP_BASE_DN: ldapConfig.LDAP_BASE_DN ?? "",
+      LDAP_USER_SYNC_BASE_DN: ldapConfig.LDAP_USER_SYNC_BASE_DN ?? "",
+      LDAP_USER_SEARCH_FILTER: ldapConfig.LDAP_USER_SEARCH_FILTER ?? "",
+      MAETS_DMS_ADMIN_ROLE: ldapConfig.MAETS_DMS_ADMIN_ROLE ?? "",
+      MAETS_DMS_USER_ROLE: ldapConfig.MAETS_DMS_USER_ROLE ?? "",
+      LDAP_BIND_DN: ldapConfig.LDAP_BIND_DN ?? "",
+      LDAP_BIND_PASSWORD: ldapConfig.LDAP_BIND_PASSWORD ?? "",
+      SITE_USER_ROLE: ldapConfig.SITE_USER_ROLE ?? "",
+      SITE_ADMIN_ROLE: ldapConfig.SITE_ADMIN_ROLE ?? ""
+    });
+  }, [ldapConfig]);
+
+  useEffect(() => {
+    if (!user) return;
+
+    async function loadMessageUsers() {
+      try {
+        const res = await api.get("/api/messages/users");
+        setMessageUsers(Array.isArray(res.data) ? res.data : []);
+      } catch (err) {
+        console.error("Failed to load message users:", err.response?.data || err.message);
+      }
+    }
+
+    loadMessageUsers();
+  }, [user]);
+
+  useEffect(() => {
+    if (!currentMessageUser?.Id) return;
+
+    async function loadNotificationSettings() {
+      try {
+        setNotificationError("");
+
+        const res = await api.get("/api/messages/notifications/settings", {
+          params: { userId: currentMessageUser.Id }
+        });
+
+        setNotificationSettings(res.data);
+      } catch (err) {
+        console.error("Failed to load notification settings:", err.response?.data || err.message);
+        setNotificationError("Failed to load notification settings.");
+      }
+    }
+
+    loadNotificationSettings();
+  }, [currentMessageUser?.Id]);
+
+ async function updateDesktopNotifications(enabled) {
+  if (!currentMessageUser?.Id) return;
+
+  try {
+    setNotificationSaving(true);
+    setNotificationError("");
+
+    if (enabled) {
+      if (!("Notification" in window)) {
+        setNotificationError("This browser does not support desktop notifications.");
+        return;
+      }
+
+      if (!window.isSecureContext) {
+        setNotificationError("Desktop notifications require HTTPS.");
+        return;
+      }
+
+      if (Notification.permission === "denied") {
+        setNotificationError(
+          "Notifications are blocked in this browser. In Edge, click the lock icon next to the address bar, open Site permissions, and set Notifications to Allow."
+        );
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+
+      if (permission !== "granted") {
+        setNotificationError(
+          "Notification permission was not granted. In Edge, click the lock icon next to the address bar, open Site permissions, and set Notifications to Allow."
+        );
+        return;
+      }
+
+      new Notification("Notifications enabled", {
+        body: "You will receive desktop notifications for new messages."
+      });
+    }
+
+    const res = await api.put("/api/messages/notifications/settings", {
+      userId: currentMessageUser.Id,
+      desktopNotificationsEnabled: enabled,
+      browserNotificationsEnabled: enabled,
+      soundEnabled: true
+    });
+    if (!enabled) {
+  localStorage.removeItem("notificationPermissionNudgeDismissed");
+}
+
+    setNotificationSettings(res.data);
+  } catch (err) {
+    console.error("Failed to save notification settings:", err.response?.data || err.message);
+    setNotificationError("Failed to save notification setting.");
+  } finally {
+    setNotificationSaving(false);
+  }
+}
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -85,6 +205,9 @@ function Settings() {
       LDAP_DOMAIN: ldapConfig.LDAP_DOMAIN ?? "",
       LDAP_BASE_DN: ldapConfig.LDAP_BASE_DN ?? "",
       LDAP_USER_SYNC_BASE_DN: ldapConfig.LDAP_USER_SYNC_BASE_DN ?? "",
+      LDAP_USER_SEARCH_FILTER: ldapConfig.LDAP_USER_SEARCH_FILTER ?? "",
+      MAETS_DMS_ADMIN_ROLE: ldapConfig.MAETS_DMS_ADMIN_ROLE ?? "",
+      MAETS_DMS_USER_ROLE: ldapConfig.MAETS_DMS_USER_ROLE ?? "",
       LDAP_BIND_DN: ldapConfig.LDAP_BIND_DN ?? "",
       LDAP_BIND_PASSWORD: ldapConfig.LDAP_BIND_PASSWORD ?? "",
       SITE_USER_ROLE: ldapConfig.SITE_USER_ROLE ?? "",
@@ -102,6 +225,9 @@ function Settings() {
         LDAP_DOMAIN,
         LDAP_BASE_DN,
         LDAP_USER_SYNC_BASE_DN,
+        LDAP_USER_SEARCH_FILTER,
+        MAETS_DMS_ADMIN_ROLE,
+        MAETS_DMS_USER_ROLE,
         LDAP_BIND_DN,
         LDAP_BIND_PASSWORD,
         SITE_USER_ROLE,
@@ -126,6 +252,9 @@ function Settings() {
         LDAP_DOMAIN: LDAP_DOMAIN.trim(),
         LDAP_BASE_DN: LDAP_BASE_DN.trim(),
         LDAP_USER_SYNC_BASE_DN: LDAP_USER_SYNC_BASE_DN.trim() || null,
+        LDAP_USER_SEARCH_FILTER: LDAP_USER_SEARCH_FILTER.trim() || null,
+        MAETS_DMS_ADMIN_ROLE: MAETS_DMS_ADMIN_ROLE.trim() || null,
+        MAETS_DMS_USER_ROLE: MAETS_DMS_USER_ROLE.trim() || null,
         LDAP_BIND_DN: LDAP_BIND_DN.trim(),
         SITE_USER_ROLE: SITE_USER_ROLE.trim(),
         SITE_ADMIN_ROLE: SITE_ADMIN_ROLE.trim(),
@@ -196,7 +325,6 @@ function Settings() {
       setUsersError("");
       setUserSearch("");
       setSelectedLDAPUser(null);
-      setSelectedUserDetails(null);
 
       const response = await api.get("/api/settings/ldap-users");
       setUsers(response.data || []);
@@ -217,24 +345,34 @@ function Settings() {
     setUsers([]);
     setUserSearch("");
     setSelectedLDAPUser(null);
-    setSelectedUserDetails(null);
     setUsersError("");
   }
 
- function selectLDAPUser(item) {
-  setSelectedLDAPUser(item);
-  setSelectedUserDetails(null);
-  setSelectedUserLoading(false);
-}
+  function selectLDAPUser(item) {
+    setSelectedLDAPUser(item);
+    setSelectedUserLoading(false);
+  }
 
   function formatDate(value) {
     if (!value) return "N/A";
 
-    try {
-      return new Date(value).toLocaleString();
-    } catch {
+    const cleanValue = String(value).replace("Z", "");
+    const date = new Date(cleanValue);
+
+    if (Number.isNaN(date.getTime())) {
       return "N/A";
     }
+
+    return date.toLocaleString("en-US", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: true
+    });
   }
 
   function parseRoles(value) {
@@ -248,18 +386,62 @@ function Settings() {
     }
   }
 
-  const canManageSettings = canEditLDAPSettings() || isSiteAdmin();
-
   return (
-    <div className="settingsPage">
+    <div className="content settingsPage">
       <div className="settingsShell">
         <div className="settingsHeader">
           <h1>Settings</h1>
         </div>
 
-        {canManageSettings ? (
-          <>
-            <div className="settingsContent">
+        <div className="settingsContent">
+          <section className="settingsCard">
+            <h2>Messaging</h2>
+
+            <div className="settingsField">
+              <label>Desktop Notifications</label>
+
+              <div className="settingsRadioRow">
+                <label className="settingsRadioOption">
+                  <input
+                    type="radio"
+                    name="desktopNotifications"
+                    checked={Boolean(notificationSettings?.DesktopNotificationsEnabled)}
+                    disabled={notificationSaving || !currentMessageUser?.Id}
+                    onChange={() => updateDesktopNotifications(true) }
+                  />
+                  <span>Enabled</span>
+                </label>
+
+                <label className="settingsRadioOption">
+                  <input
+                    type="radio"
+                    name="desktopNotifications"
+                    checked={!Boolean(notificationSettings?.DesktopNotificationsEnabled)}
+                    disabled={notificationSaving || !currentMessageUser?.Id}
+                    onChange={() => updateDesktopNotifications(false)}
+                  />
+                  <span>Disabled</span>
+                </label>
+              </div>
+
+              <p className="settingsFieldHint">
+                User-specific setting. Desktop notifications require HTTPS and browser permission.
+              </p>
+              <p className="settingsFieldHint">
+  Browser permission:{" "}
+  {"Notification" in window ? Notification.permission : "Not supported"}
+</p>
+
+              {notificationError && (
+                <div className="settingsSyncError">
+                  {notificationError}
+                </div>
+              )}
+            </div>
+          </section>
+
+          {isSiteAdmin() ? (
+            <>
               <section className="settingsCard">
                 <h2>Active Directory</h2>
 
@@ -312,6 +494,20 @@ function Settings() {
                     it falls back to the Base DN.
                   </p>
                 </div>
+                <div className="settingsField">
+  <label>LDAP User Search Filter</label>
+  <input
+    name="LDAP_USER_SEARCH_FILTER"
+    value={form.LDAP_USER_SEARCH_FILTER}
+    onChange={handleChange}
+    disabled={!isEditing}
+    placeholder="(&(objectCategory=person)(objectClass=user)(sAMAccountName=*))"
+  />
+
+  <p className="settingsFieldHint">
+    Optional LDAP filter used by manual user sync. Example: filter users by ROLE_USER membership. It is recommended to only modify the "memberOf" parameter.
+  </p>
+</div>
 
                 <div className="settingsField">
                   <label>LDAP Bind DN</label>
@@ -352,7 +548,7 @@ function Settings() {
 
               <section className="settingsCard">
                 <h2>Site</h2>
-
+               
                 <div className="settingsField">
                   <label>Default User Role</label>
                   <input
@@ -372,6 +568,28 @@ function Settings() {
                     name="SITE_ADMIN_ROLE"
                     placeholder="CN=Example,DC=CONTOSO,DC=com"
                     value={form.SITE_ADMIN_ROLE}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div className="settingsField">
+                  <label>MAETS DMS Admin Role</label>
+                  <input
+                    type="text"
+                    name="MAETS_DMS_ADMIN_ROLE"
+                    placeholder="CN=Example,DC=CONTOSO,DC=com"
+                    value={form.MAETS_DMS_ADMIN_ROLE}
+                    onChange={handleChange}
+                    disabled={!isEditing}
+                  />
+                </div>
+                <div className="settingsField">
+                  <label>MAETS DMS USER Role</label>
+                  <input
+                    type="text"
+                    name="MAETS_DMS_USER_ROLE"
+                    placeholder="CN=Example,DC=CONTOSO,DC=com"
+                    value={form.MAETS_DMS_USER_ROLE}
                     onChange={handleChange}
                     disabled={!isEditing}
                   />
@@ -466,200 +684,208 @@ function Settings() {
                   </div>
                 )}
               </section>
+            </>
+          ) : (
+            null
+          )}
+        </div>
+        <div>
+          {!isSiteAdmin() &&  !user && (
+            <div className="settingsNoAccess">
+              You do not have permission to manage administrator settings.
             </div>
-
-            <div className="settingsActions">
-              {!isEditing ? (
-                <button type="button" onClick={handleEdit}>
-                  Edit Settings
+          )}
+        </div>
+          
+        {isSiteAdmin() && (
+          <div className="settingsActions">
+            {!isEditing ? (
+              <button type="button" onClick={handleEdit}>
+                Edit Settings
+              </button>
+            ) : (
+              <>
+                <button id="saveButton" type="button" onClick={handleSave}>
+                  Save Settings
                 </button>
-              ) : (
-                <>
-                  <button id="saveButton" type="button" onClick={handleSave}>
-                    Save Settings
-                  </button>
 
-                  <button id="cancelButton" type="button" onClick={handleCancel}>
-                    Cancel
-                  </button>
-                </>
+                <button id="cancelButton" type="button" onClick={handleCancel}>
+                  Cancel
+                </button>
+              </>
+            )}
+            
+          </div>
+        )}
+
+        {usersModalOpen && (
+          <div className="ldapUsersListDiv">
+            <div className="ldapUsersListWrapper">
+              <div className="ldapUsersHeader">
+                <div>
+                  <h2>Users from LDAP</h2>
+                  <p>{users.length} users loaded</p>
+                </div>
+
+                <button type="button" onClick={closeLDAPUsersModal}>
+                  ×
+                </button>
+              </div>
+
+              <div className="ldapUsersToolbar">
+                <input
+                  value={userSearch}
+                  onChange={event => setUserSearch(event.target.value)}
+                  placeholder="Search users..."
+                />
+              </div>
+
+              {usersError && (
+                <div className="settingsSyncError">
+                  {usersError}
+                </div>
               )}
-            </div>
 
-            {usersModalOpen && (
-              <div className="ldapUsersListDiv">
-                <div className="ldapUsersListWrapper">
-                  <div className="ldapUsersHeader">
-                    <div>
-                      <h2>Users from LDAP</h2>
-                      <p>{users.length} users loaded</p>
-                    </div>
-
-                    <button type="button" onClick={closeLDAPUsersModal}>
-                      ×
-                    </button>
-                  </div>
-
-                  <div className="ldapUsersToolbar">
-                    <input
-                      value={userSearch}
-                      onChange={event => setUserSearch(event.target.value)}
-                      placeholder="Search users..."
-                    />
-                  </div>
-
-                  {usersError && (
-                    <div className="settingsSyncError">
-                      {usersError}
-                    </div>
+              <div className="ldapUsersModalGrid">
+                <div className="ldapUsersListPanel">
+                  {usersLoading ? (
+                    <div className="ldapUsersEmpty">Loading users...</div>
+                  ) : filteredUsers.length === 0 ? (
+                    <div className="ldapUsersEmpty">No users found.</div>
+                  ) : (
+                    <ul className="ldapList">
+                      {filteredUsers.map(item => (
+                        <li key={item.Id}>
+                          <button
+                            type="button"
+                            className={
+                              selectedLDAPUser?.Id === item.Id
+                                ? "ldapUserItem active"
+                                : "ldapUserItem"
+                            }
+                            onClick={() => selectLDAPUser(item)}
+                          >
+                            <strong>{item.DISPLAY_NAME || item.AD_USERNAME}</strong>
+                            <span>{item.AD_USERNAME}</span>
+                            <small>{item.EMAIL || "No email"}</small>
+                            {!item.IS_ENABLED && (
+                              <em>Disabled</em>
+                            )}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
                   )}
+                </div>
 
-                  <div className="ldapUsersModalGrid">
-                    <div className="ldapUsersListPanel">
-                      {usersLoading ? (
-                        <div className="ldapUsersEmpty">Loading users...</div>
-                      ) : filteredUsers.length === 0 ? (
-                        <div className="ldapUsersEmpty">No users found.</div>
-                      ) : (
-                        <ul className="ldapList">
-                          {filteredUsers.map(item => (
-                            <li key={item.Id}>
-                              <button
-                                type="button"
-                                className={
-                                  selectedLDAPUser?.Id === item.Id
-                                    ? "ldapUserItem active"
-                                    : "ldapUserItem"
-                                }
-                                onClick={() => selectLDAPUser(item)}
-                              >
-                                <strong>{item.DISPLAY_NAME || item.AD_USERNAME}</strong>
-                                <span>{item.AD_USERNAME}</span>
-                                <small>{item.EMAIL || "No email"}</small>
-                                {!item.IS_ENABLED && (
-                                  <em>Disabled</em>
-                                )}
-                              </button>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                <div className="ldapUserDetailsPanel">
+                  {!selectedLDAPUser ? (
+                    <div className="ldapUsersEmpty">
+                      Click a user to view details and associated inventory.
                     </div>
+                  ) : selectedUserLoading ? (
+                    <div className="ldapUsersEmpty">
+                      Loading user details...
+                    </div>
+                  ) : (
+                    <>
+                      <div className="ldapUserProfile">
+                        <h3>
+                          {selectedLDAPUser.DISPLAY_NAME ||
+                            selectedLDAPUser.AD_USERNAME}
+                        </h3>
 
-                    <div className="ldapUserDetailsPanel">
-                      {!selectedLDAPUser ? (
-                        <div className="ldapUsersEmpty">
-                          Click a user to view details and associated inventory.
-                        </div>
-                      ) : selectedUserLoading ? (
-                        <div className="ldapUsersEmpty">
-                          Loading user details...
-                        </div>
-                      ) : (
-                        <>
-                          <div className="ldapUserProfile">
-                            <h3>
-                              {selectedLDAPUser.DISPLAY_NAME ||
-                                selectedLDAPUser.AD_USERNAME}
-                            </h3>
+                        <p>{selectedLDAPUser.EMAIL || "No email"}</p>
 
-                            <p>{selectedLDAPUser.EMAIL || "No email"}</p>
-
-                            <div className="ldapUserMetaGrid">
-                              <div>
-                                <span>Username</span>
-                                <strong>{selectedLDAPUser.AD_USERNAME}</strong>
-                              </div>
-
-                              <div>
-                                <span>Status</span>
-                                <strong>
-                                  {selectedLDAPUser.IS_ENABLED ? "Enabled" : "Disabled"}
-                                </strong>
-                              </div>
-
-                              <div>
-                                <span>First Name</span>
-                                <strong>{selectedLDAPUser.GIVEN_NAME || "N/A"}</strong>
-                              </div>
-
-                              <div>
-                                <span>Last Name</span>
-                                <strong>{selectedLDAPUser.SURNAME || "N/A"}</strong>
-                              </div>
-
-                              <div>
-                                <span>Department</span>
-                                <strong>{selectedLDAPUser.DEPARTMENT || "N/A"}</strong>
-                              </div>
-
-                              <div>
-                                <span>Title</span>
-                                <strong>{selectedLDAPUser.TITLE || "N/A"}</strong>
-                              </div>
-
-                              <div>
-                                <span>Employee ID</span>
-                                <strong>{selectedLDAPUser.EMPLOYEE_ID || "N/A"}</strong>
-                              </div>
-
-                              <div>
-                                <span>Last Login</span>
-                                <strong>{formatDate(selectedLDAPUser.LAST_LOGIN)}</strong>
-                              </div>
-
-                              <div>
-                                <span>Last AD Sync</span>
-                                <strong>{formatDate(selectedLDAPUser.LAST_AD_SYNC)}</strong>
-                              </div>
-
-                              <div>
-                                <span>Created</span>
-                                <strong>{formatDate(selectedLDAPUser.CREATED_AT)}</strong>
-                              </div>
-                            </div>
-
-                            <div className="ldapUserDnBlock">
-                              <span>Distinguished Name</span>
-                              <strong>{selectedLDAPUser.DISTINGUISHED_NAME || "N/A"}</strong>
-                            </div>
-
-                            <div className="ldapUserDnBlock">
-                              <span>Manager DN</span>
-                              <strong>{selectedLDAPUser.MANAGER_DN || "N/A"}</strong>
-                            </div>
+                        <div className="ldapUserMetaGrid">
+                          <div>
+                            <span>Username</span>
+                            <strong>{selectedLDAPUser.AD_USERNAME}</strong>
                           </div>
 
-
-                          <div className="ldapAssociatedSection">
-                            <h3>Roles</h3>
-
-                            <div className="ldapRoleList">
-                              {parseRoles(selectedLDAPUser.USER_ROLES).length === 0 ? (
-                                <span>No roles stored.</span>
-                              ) : (
-                                parseRoles(selectedLDAPUser.USER_ROLES).map((role, index) => (
-                                  <span key={`${role}-${index}`}>
-                                    {role}
-                                  </span>
-                                ))
-                              )}
-                            </div>
+                          <div>
+                            <span>Status</span>
+                            <strong>
+                              {selectedLDAPUser.IS_ENABLED ? "Enabled" : "Disabled"}
+                            </strong>
                           </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
+
+                          <div>
+                            <span>First Name</span>
+                            <strong>{selectedLDAPUser.GIVEN_NAME || "N/A"}</strong>
+                          </div>
+
+                          <div>
+                            <span>Last Name</span>
+                            <strong>{selectedLDAPUser.SURNAME || "N/A"}</strong>
+                          </div>
+
+                          <div>
+                            <span>Department</span>
+                            <strong>{selectedLDAPUser.DEPARTMENT || "N/A"}</strong>
+                          </div>
+
+                          <div>
+                            <span>Title</span>
+                            <strong>{selectedLDAPUser.TITLE || "N/A"}</strong>
+                          </div>
+
+                          <div>
+                            <span>Employee ID</span>
+                            <strong>{selectedLDAPUser.EMPLOYEE_ID || "N/A"}</strong>
+                          </div>
+
+                          <div>
+                            <span>Last Login</span>
+                            <strong>{formatDate(selectedLDAPUser.LAST_LOGIN)}</strong>
+                          </div>
+
+                          <div>
+                            <span>Last AD Sync</span>
+                            <strong>{formatDate(selectedLDAPUser.LAST_AD_SYNC)}</strong>
+                          </div>
+
+                          <div>
+                            <span>Created</span>
+                            <strong>{formatDate(selectedLDAPUser.CREATED_AT)}</strong>
+                          </div>
+                        </div>
+
+                        <div className="ldapUserDnBlock">
+                          <span>Distinguished Name</span>
+                          <strong>{selectedLDAPUser.DISTINGUISHED_NAME || "N/A"}</strong>
+                        </div>
+
+                        <div className="ldapUserDnBlock">
+                          <span>Manager DN</span>
+                          <strong>{selectedLDAPUser.MANAGER_DN || "N/A"}</strong>
+                        </div>
+                      </div>
+
+                      <div className="ldapAssociatedSection">
+                        <h3>Roles</h3>
+
+                        <div className="ldapRoleList">
+                          {parseRoles(selectedLDAPUser.USER_ROLES).length === 0 ? (
+                            <span>No roles stored.</span>
+                          ) : (
+                            parseRoles(selectedLDAPUser.USER_ROLES).map((role, index) => (
+                              <span key={`${role}-${index}`}>
+                                {role}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
-            )}
-          </>
-        ) : (
-          <div className="settingsNoAccess">
-            You do not have permission to manage settings.
+            </div>
           </div>
         )}
       </div>
+      <label className="versionLabel">Version: 1.0.0</label>
     </div>
   );
 }

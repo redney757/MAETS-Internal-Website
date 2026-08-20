@@ -1,0 +1,156 @@
+MAETS INTERNAL WEBSITE - WORKFLOW DOCUMENTATION
+================================================
+
+BACKEND ARCHITECTURE (Node.js)
+------------------------------
+
+1. SERVER INITIALIZATION
+   - server.js: Entry point, configures Express server
+   - App.js: Main application setup and middleware configuration
+
+2. AUTHENTICATION & AUTHORIZATION
+   - Auth/adfs.js: ADFS authentication strategy
+   - Routes/Auth.js: Authentication endpoints
+   - Routes/AuthVerify.js: Token/session verification middleware
+   - Routes/Logout.js: Logout endpoint
+   - API/login.js: Login logic
+   - API/ldapSync.js: LDAP synchronization
+
+3. DATABASE LAYER
+   - Database/Client.js: Database connection and management
+   - Database/Queries/: Query modules for different features
+     * DMS.js: Document Management System queries
+     * FAQ.js: FAQ data queries
+     * LANDING_QUICK_ACCESS.js: Quick access queries
+     * LandingAnnouncements.js: Announcements queries
+     * LandingPayrollHolidays.js: Payroll/holidays queries
+     * LDAP.js: LDAP directory queries
+     * Messages.js: Messaging queries
+     * ServiceStatus.js: Service status queries
+     * WarehouseOperations.js: Warehouse operations queries
+     * WarehouseProjectMaterials.js: Warehouse materials queries
+
+4. API ROUTES & ENDPOINTS
+   - Routes/DMS.js: Document Management System routes
+   - Routes/FAQ.js: FAQ routes
+   - Routes/Landing.js: Landing page data routes
+   - Routes/Messages.js: Messaging routes
+   - Routes/PBX.js: Phone system integration routes
+   - Routes/Settings.js: User settings routes
+   - Routes/WarehouseOperations.js: Warehouse operations routes
+   - Routes/WarehouseProjectMaterials.js: Warehouse materials routes
+
+5. REAL-TIME COMMUNICATION
+   - Socket/messagesSocket.js: WebSocket handler for real-time messaging
+   - API/socket.js: Socket.io configuration
+
+6. UTILITIES
+   - Utils/Crypto.js: Encryption/decryption utilities
+   - Scripts/importOpenKM.js: Data import script for OpenKM
+
+7. SECURITY
+   - certs/: SSL/TLS certificates
+
+FRONTEND ARCHITECTURE (React)
+-----------------------------
+
+1. ENTRY POINTS
+   - Defaults/main.jsx: React DOM render entry
+   - Defaults/App.jsx: Root React component
+
+2. AUTHENTICATION & LANDING
+   - Content/LoggedOut.jsx: Public landing page
+   - Content/Login.jsx: Login form component
+   - Content/Landing/Landing.jsx: Authenticated landing page
+   - Content/Landing/LandingData.js: Landing page data fetching
+
+3. LANDING PAGE PANELS
+   - Content/Landing/AnnouncementsEventsPanel.jsx: Announcements display
+   - Content/Landing/PayrollHolidaysPanel.jsx: Payroll/holidays display
+   - Content/Landing/QuickAccessPanel.jsx: Quick access shortcuts
+   - Content/Landing/QuickAccessModal.jsx: Quick access modal
+   - Content/Landing/ResourceListPanel.jsx: Resource listings
+   - Content/Landing/ResourceImage.jsx: Resource image component
+
+4. CORE FEATURES
+   - Content/Directory.jsx: Employee/contact directory
+   - Content/Account.jsx: User account management
+   - Content/Settings.jsx: User preferences/settings
+   - Content/Messaging.jsx: Messaging interface
+   - Content/MessagesBadge.jsx: Message count indicator
+   - Content/MessagesDesktopNotifications.jsx: Desktop notifications
+   - Content/DocumentManagement.jsx: DMS interface
+   - Content/FrequentlyAsked.jsx: FAQ interface
+   - Content/StatusPage.jsx: Service status display
+   - Content/SitePresence.jsx: User presence indicator
+   - Content/NotificationPermissionNudge.jsx: Browser notification prompt
+
+5. WAREHOUSE MANAGEMENT (External Module)
+   - Content/External/WarehouseOperations.jsx: Warehouse operations interface
+   - Content/External/WarehouseCycleCounts.jsx: Inventory cycle counts
+   - Content/External/WarehouseProjectDetail.jsx: Project details
+   - Content/External/WarehouseProjectMaterials.jsx: Materials tracking
+
+6. LAYOUT
+   - Layout/MainLayout.jsx: Main application layout wrapper
+
+7. API CLIENT
+   - API/api.js: HTTP client for backend communication
+   - API/socket.js: WebSocket client for real-time updates
+
+8. ASSETS
+   - assets/icons.js: Icon components/definitions
+   - assets/Logo.avif: Company logo
+
+9. STYLING
+   - Design/index.css: Global styles
+   - Design/*.css: Component-specific stylesheets
+     * Login.css, Landing.css, Messaging.css
+     * DocumentManagement.css, Directory.css, Account.css
+     * Settings.css, FrequentlyAsked.css, StatusPage.css
+     * WarehouseOperations.css, WarehouseProjectMaterials.css
+     * MainLayout.css
+
+DATA FLOW
+---------
+
+1. USER AUTHENTICATION
+   server.js → Auth/adfs.js → Database/Queries/LDAP.js → Frontend (Login.jsx)
+
+2. LANDING PAGE LOAD
+   Frontend → API/api.js → Routes/Landing.js → Database/Queries/LandingAnnouncements.js
+   Frontend → API/api.js → Routes/Landing.js → Database/Queries/LandingPayrollHolidays.js
+   Frontend → API/api.js → Routes/Landing.js → Database/Queries/LANDING_QUICK_ACCESS.js
+
+3. MESSAGING
+   Frontend (Messaging.jsx) ↔ API/socket.js ↔ Socket/messagesSocket.js
+   Socket/messagesSocket.js → Database/Queries/Messages.js
+
+4. DOCUMENT MANAGEMENT
+   Frontend (DocumentManagement.jsx) → API/api.js → Routes/DMS.js → Database/Queries/DMS.js
+
+5. WAREHOUSE OPERATIONS
+   Frontend (WarehouseOperations.jsx) → API/api.js → Routes/WarehouseOperations.js → Database/Queries/WarehouseOperations.js
+
+6. SETTINGS & ACCOUNT
+   Frontend (Settings.jsx/Account.jsx) → API/api.js → Routes/Settings.js → Database
+
+REQUEST/RESPONSE CYCLE
+----------------------
+
+1. Frontend makes request via API/api.js or Socket/socket.js
+2. Backend receives at Routes/[Feature].js
+3. AuthVerify.js validates authentication
+4. Route calls appropriate Database/Queries/[Feature].js
+5. Database/Client.js executes query
+6. Result returned through route back to frontend
+7. Frontend updates component state and re-renders
+
+SECURITY LAYERS
+---------------
+
+1. ADFS Authentication (Auth/adfs.js)
+2. Session/Token Verification (Routes/AuthVerify.js)
+3. LDAP Directory Sync (API/ldapSync.js)
+4. Encrypted credentials (Utils/Crypto.js)
+5. SSL/TLS certificates (certs/)

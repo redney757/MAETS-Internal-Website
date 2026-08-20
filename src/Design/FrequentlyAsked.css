@@ -1,4 +1,4 @@
-.inventory-page {
+.faq-page {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -8,7 +8,7 @@
   background: #f5f7f5;
 }
 
-.inventory-shell {
+.faq-shell {
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -17,7 +17,7 @@
   overflow: hidden;
 }
 
-.inventory-header {
+.faq-header {
   flex-shrink: 0;
   padding: 4px 0 14px;
   border-bottom: 1px solid #d7dfd8;
@@ -27,7 +27,7 @@
   gap: 16px;
 }
 
-.inventory-header-title {
+.faq-title {
   margin: 0;
   font-size: 30px;
   font-weight: 700;
@@ -35,22 +35,17 @@
   color: #0b5b2d;
 }
 
-.inventory-header-subtitle {
+.faq-subtitle {
   margin: 6px 0 0;
   font-size: 13px;
   color: #6b746d;
 }
 
-.inventory-header-actions {
-  display: flex;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.inventory-header-actions button,
-.inventory-toolbar button,
-.inventory-heading-actions button,
-.inventory-row-actions button {
+.faq-admin-button,
+.faq-admin-options button,
+.faq-form button,
+.faq-category-admin-actions button,
+.faq-admin-row button {
   min-height: 36px;
   border: 1px solid #d8ded9;
   border-radius: 8px;
@@ -59,42 +54,63 @@
   cursor: pointer;
   font-weight: 700;
   padding: 0 12px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
   font-family: inherit;
 }
 
-.inventory-header-actions button {
+.faq-admin-button {
   background: #0b5b2d;
   border-color: #0b5b2d;
-  color: #ffffff;
+  color: #fff;
 }
 
-.inventory-header-actions button:hover,
-.inventory-toolbar button:hover,
-.inventory-heading-actions button:hover,
-.inventory-row-actions button:hover {
+.faq-admin-button:hover,
+.faq-admin-options button:hover,
+.faq-form button:hover,
+.faq-category-admin-actions button:hover,
+.faq-admin-row button:hover {
   background: #ffffff;
   border-color: #0d6e39;
   color: #0b5b2d;
 }
 
-.inventory-content {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  padding: 18px 4px 8px 0;
-  scrollbar-width: thin;
-  scrollbar-color: #0d6e39 transparent;
+button.danger,
+.danger {
+  color: #8b2f2f !important;
 }
 
-.inventory-message {
+button.danger:hover,
+.danger:hover {
+  border-color: #8b2f2f !important;
+  background: #fff6f6 !important;
+  color: #8b2f2f !important;
+}
+
+.faq-toolbar {
   flex-shrink: 0;
-  margin-top: 12px;
+  padding: 16px 0;
+}
+
+.faq-toolbar input {
+  width: 100%;
+  height: 42px;
+  border: 1px solid #cbd5ce;
+  border-radius: 10px;
+  padding: 0 13px;
+  font-size: 14px;
+  color: #1f2521;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.faq-toolbar input:focus {
+  outline: none;
+  border-color: #0d6e39;
+  box-shadow: 0 0 0 3px rgba(13, 110, 57, 0.12);
+}
+
+.faq-message {
+  flex-shrink: 0;
+  margin-bottom: 12px;
   padding: 10px 12px;
   border: 1px solid #d8ded9;
   border-radius: 8px;
@@ -104,303 +120,191 @@
   font-weight: 700;
 }
 
-.inventory-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
+.faq-content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 4px 12px 0;
+  scrollbar-width: thin;
+  scrollbar-color: #0d6e39 transparent;
 }
 
-.inventory-stat-card {
+.faq-category-section {
   background: #ffffff;
   border: 1px solid #d8ded9;
-  border-radius: 10px;
-  padding: 16px;
-  box-sizing: border-box;
-}
-
-.inventory-stat-card span {
-  display: block;
-  font-size: 13px;
-  color: #6b746d;
-  margin-bottom: 8px;
-}
-
-.inventory-stat-card strong {
-  display: block;
-  font-size: 28px;
-  line-height: 1;
-  color: #0b5b2d;
-}
-
-.inventory-panel,
-.inventory-browser-panel {
-  background: #ffffff;
-  border: 1px solid #d8ded9;
-  border-radius: 10px;
+  border-radius: 12px;
+  margin-bottom: 16px;
   overflow: hidden;
-  box-sizing: border-box;
 }
 
-.inventory-panel-heading {
+.faq-category-heading {
   padding: 16px;
   border-bottom: 1px solid #e4e9e5;
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   align-items: flex-start;
 }
 
-.inventory-panel-heading h2 {
+.faq-category-heading h2 {
   margin: 0;
   color: #0b5b2d;
-  font-size: 19px;
-  font-weight: 700;
+  font-size: 20px;
 }
 
-.inventory-panel-heading p {
+.faq-category-heading p {
   margin: 6px 0 0;
   color: #6b746d;
   font-size: 13px;
 }
 
-.inventory-heading-actions {
+.faq-category-admin-actions,
+.faq-admin-row {
   display: flex;
   gap: 8px;
-  flex-shrink: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
 }
 
-.inventory-heading-actions .danger,
-.inventory-row-actions .danger {
-  color: #8b2f2f;
+.faq-list {
+  padding: 12px;
 }
 
-.inventory-heading-actions .danger:hover,
-.inventory-row-actions .danger:hover {
-  border-color: #8b2f2f;
-  background: #fff6f6;
-  color: #8b2f2f;
-}
-
-.inventory-toolbar {
-  padding: 16px;
-  display: flex;
-  gap: 10px;
-  border-bottom: 1px solid #e4e9e5;
-}
-
-.inventory-toolbar input {
-  flex: 1;
-  height: 38px;
-  border: 1px solid #cbd5ce;
-  border-radius: 8px;
-  padding: 0 10px;
-  font-size: 14px;
-  color: #1f2521;
-  box-sizing: border-box;
-  font-family: inherit;
-}
-
-.inventory-toolbar input:focus {
-  outline: none;
-  border-color: #0d6e39;
-  box-shadow: 0 0 0 2px rgba(13, 110, 57, 0.12);
-}
-
-.inventory-card-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-  padding: 16px;
-}
-
-.inventory-tile {
-  background: #f5f7f5;
-  border: 1px solid #d8ded9;
+.faq-item {
+  border: 1px solid #e1e7e3;
   border-radius: 10px;
+  margin-bottom: 10px;
   overflow: hidden;
-  box-sizing: border-box;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  background: #f9fbfa;
 }
 
-.inventory-tile:hover {
-  background: #ffffff;
-  border-color: #0d6e39;
-}
-
-.inventory-tile button {
+.faq-question {
   width: 100%;
-  min-height: 120px;
   border: none;
   background: transparent;
-  padding: 16px;
-  text-align: left;
-  cursor: pointer;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
-  gap: 14px;
-  color: inherit;
+  gap: 16px;
+  align-items: center;
+  cursor: pointer;
   font-family: inherit;
+  text-align: left;
+  color: #102018;
 }
 
-.inventory-tile h3 {
-  margin: 0;
-  color: #0b5b2d;
-  font-size: 17px;
+.faq-question span {
+  font-size: 15px;
   font-weight: 700;
 }
 
-.inventory-tile p {
-  margin: 8px 0;
-  color: #6b746d;
-  font-size: 13px;
-  line-height: 1.35;
-}
-
-.inventory-tile span {
-  color: #7a837c;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.inventory-tile svg {
+.faq-question strong {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #eef4f0;
   color: #0b5b2d;
-  margin-top: 4px;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
-.inventory-empty-box {
-  margin: 16px;
-  padding: 20px;
-  border: 1px dashed #cbd5ce;
-  border-radius: 10px;
-  background: #f5f7f5;
-  color: #7a837c;
+.faq-question:hover {
+  background: #eef4f0;
+}
+
+.faq-answer {
+  padding: 0 16px 16px;
+  color: #26352b;
   font-size: 14px;
-  text-align: center;
-  box-sizing: border-box;
+  line-height: 1.5;
 }
 
-.inventory-empty-large {
-  margin: 16px;
-  padding: 60px 20px;
-  border: 1px dashed #cbd5ce;
-  border-radius: 10px;
-  background: #f5f7f5;
-  color: #7a837c;
-  font-size: 14px;
-  text-align: center;
-  box-sizing: border-box;
+.faq-answer > p {
+  margin: 8px 0 14px;
 }
 
-.inventory-empty-large svg {
-  font-size: 34px;
-  color: #0b5b2d;
-  margin-bottom: 12px;
-}
-
-.inventory-empty-large h3 {
-  margin: 0;
-  color: #0b5b2d;
-  font-size: 18px;
-}
-
-.inventory-empty-large p {
-  margin: 8px 0 0;
-  color: #6b746d;
-}
-
-.inventory-table-wrap {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.inventory-table {
-  width: 100%;
-  min-width: 850px;
-  border-collapse: collapse;
-}
-
-.inventory-table th {
-  text-align: left;
-  font-size: 12px;
-  color: #6b746d;
-  font-weight: 700;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e4e9e5;
-  background: #f5f7f5;
-  white-space: nowrap;
-}
-
-.inventory-table td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #e4e9e5;
-  font-size: 13px;
-  color: #1f2521;
-  vertical-align: middle;
-}
-
-.inventory-table td strong {
-  display: block;
-  color: #0b5b2d;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.inventory-table td span {
-  display: block;
-  margin-top: 4px;
-  color: #6b746d;
-  font-size: 12px;
-}
-
-.inventory-status {
-  display: inline-flex !important;
-  min-height: 24px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  padding: 0 10px;
-  background: #eef3ef;
-  color: #0b5b2d !important;
-  font-weight: 700;
-  font-size: 12px !important;
-  margin-top: 0 !important;
-  white-space: nowrap;
-}
-
-.inventory-status.assigned {
-  background: #eaf2ff;
-  color: #265f9f !important;
-}
-
-.inventory-status.available {
-  background: #eaf7ef;
-  color: #0b5b2d !important;
-}
-
-.inventory-status.in.repair,
-.inventory-status.in-repair {
-  background: #fff8e6;
-  color: #8a5a00 !important;
-}
-
-.inventory-status.lost,
-.inventory-status.stolen,
-.inventory-status.decommissioned {
-  background: #fff6f6;
-  color: #8b2f2f !important;
-}
-
-.inventory-row-actions {
+.faq-step-list {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.inventory-modal-backdrop {
+.faq-step-display {
+  border-left: 4px solid #0b5b2d;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.faq-step-display h4 {
+  margin: 0 0 6px;
+  color: #0b5b2d;
+  font-size: 14px;
+}
+
+.faq-step-display p {
+  margin: 0;
+  color: #26352b;
+}
+
+.faq-image-list {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.faq-image-card {
+  margin: 0;
+  border: 1px solid #d8ded9;
+  border-radius: 10px;
+  background: #f5f7f5;
+  overflow: hidden;
+}
+
+.faq-image-preview-button {
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.faq-image-preview-button img {
+  width: 100%;
+  height: 120px;
+  display: block;
+  object-fit: cover;
+}
+
+.faq-image-card figcaption {
+  padding: 8px;
+  color: #6b746d;
+  font-size: 12px;
+}
+
+.faq-admin-row {
+  margin-top: 14px;
+  justify-content: flex-start;
+}
+
+.faq-empty {
+  margin: 0;
+  padding: 40px;
+  border: 1px dashed #cbd5ce;
+  border-radius: 12px;
+  background: #ffffff;
+  text-align: center;
+  color: #6b746d;
+}
+
+/* Modal */
+
+.faq-modal-backdrop,
+.faq-image-preview-backdrop {
   position: fixed;
   inset: 0;
   z-index: 1000;
@@ -412,20 +316,20 @@
   box-sizing: border-box;
 }
 
-.inventory-modal {
+.faq-modal {
   width: 100%;
-  max-width: 620px;
+  max-width: 760px;
   max-height: 88vh;
   overflow-y: auto;
   background: #ffffff;
   border: 1px solid #d8ded9;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 16px;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
   box-sizing: border-box;
 }
 
-.inventory-modal-header {
+.faq-modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -433,13 +337,13 @@
   gap: 12px;
 }
 
-.inventory-modal-header h2 {
+.faq-modal-header h2 {
   margin: 0;
   color: #0b5b2d;
   font-size: 20px;
 }
 
-.inventory-modal-header button {
+.faq-modal-header button {
   width: 34px;
   height: 34px;
   border: 1px solid #d8ded9;
@@ -447,29 +351,35 @@
   background: #f5f7f5;
   color: #0b5b2d;
   cursor: pointer;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
-  flex-shrink: 0;
 }
 
-.inventory-modal-header button:hover {
-  background: #ffffff;
-  border-color: #0d6e39;
+.faq-admin-options {
+  display: grid;
+  gap: 10px;
 }
 
-.inventory-modal label {
+.faq-admin-options button {
+  width: 100%;
+  min-height: 44px;
+}
+
+.faq-form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+}
+
+.faq-form label {
   color: #5f6962;
   font-size: 13px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 6px;
 }
 
-.inventory-modal input,
-.inventory-modal select,
-.inventory-modal textarea {
+.faq-form input,
+.faq-form select,
+.faq-form textarea {
   width: 100%;
   border: 1px solid #cbd5ce;
   border-radius: 8px;
@@ -479,115 +389,160 @@
   box-sizing: border-box;
   font-family: inherit;
   background: #ffffff;
+  margin-bottom: 12px;
 }
 
-.inventory-modal input,
-.inventory-modal select {
+.faq-form input,
+.faq-form select {
   height: 38px;
 }
 
-.inventory-modal textarea {
+.faq-form textarea {
   min-height: 90px;
   resize: vertical;
 }
 
-.inventory-modal input:focus,
-.inventory-modal select:focus,
-.inventory-modal textarea:focus {
+.faq-form input:focus,
+.faq-form select:focus,
+.faq-form textarea:focus {
   outline: none;
   border-color: #0d6e39;
   box-shadow: 0 0 0 2px rgba(13, 110, 57, 0.12);
 }
 
-.inventory-modal-actions {
+.faq-step-builder-header,
+.faq-step-editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.faq-step-builder-header h3,
+.faq-step-builder-header h4 {
+  margin: 0;
+  color: #0b5b2d;
+}
+
+.faq-step-editor {
+  border: 1px solid #d8ded9;
+  border-radius: 10px;
+  background: #f5f7f5;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+
+.faq-step-editor-header strong {
+  color: #0b5b2d;
+}
+
+.faq-image-editor {
+  border: 1px solid #d8ded9;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.faq-modal-actions {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
   margin-top: 16px;
 }
 
-.inventory-modal-actions button {
+.faq-modal-actions button {
   min-height: 38px;
-  border: 1px solid #d8ded9;
-  border-radius: 8px;
   padding: 0 14px;
-  cursor: pointer;
-  font-weight: 700;
-  font-family: inherit;
 }
 
-.inventory-modal-actions button[type="submit"] {
+.faq-modal-actions button[type="submit"] {
   background: #0b5b2d;
   color: #ffffff;
   border-color: #0b5b2d;
 }
 
-.inventory-modal-actions button[type="submit"]:hover {
+.faq-modal-actions button[type="submit"]:hover {
   background: #0d6e39;
+  color: #ffffff;
 }
 
-.inventory-modal-actions button[type="button"] {
-  background: #f5f7f5;
-  color: #0b5b2d;
-}
+/* Image preview */
 
-.inventory-modal-actions button[type="button"]:hover {
+.faq-image-preview-modal {
+  position: relative;
+  width: min(900px, 96vw);
+  max-height: 90vh;
   background: #ffffff;
-  border-color: #0d6e39;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.22);
+  box-sizing: border-box;
 }
 
-@media (max-width: 1200px) {
-  .inventory-stats-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.faq-image-preview-modal img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+  background: #f5f7f5;
+}
+
+.faq-image-preview-modal p {
+  margin: 10px 0 0;
+  color: #26352b;
+  text-align: center;
+}
+
+.faq-image-preview-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #d8ded9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #0b5b2d;
+  cursor: pointer;
+  font-size: 22px;
+  z-index: 2;
+}
+
+@media (max-width: 900px) {
+  .faq-header,
+  .faq-category-heading,
+  .faq-step-builder-header,
+  .faq-step-editor-header,
+  .faq-modal-actions {
+    flex-direction: column;
+    align-items: stretch;
   }
 
-  .inventory-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .faq-admin-button,
+  .faq-category-admin-actions button,
+  .faq-admin-row button,
+  .faq-modal-actions button {
+    width: 100%;
   }
 
-  .inventory-heading-actions {
-    justify-content: flex-start;
+  .faq-image-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 800px) {
-  .inventory-page {
+@media (max-width: 600px) {
+  .faq-page {
     padding: 10px;
   }
 
-  .inventory-header {
-    flex-direction: column;
-  }
-
-  .inventory-header-title {
+  .faq-title {
     font-size: 24px;
   }
 
-  .inventory-header-actions,
-  .inventory-header-actions button {
-    width: 100%;
-  }
-
-  .inventory-stats-grid,
-  .inventory-card-grid {
+  .faq-image-list {
     grid-template-columns: 1fr;
-  }
-
-  .inventory-toolbar,
-  .inventory-heading-actions,
-  .inventory-row-actions,
-  .inventory-modal-actions {
-    flex-direction: column;
-  }
-
-  .inventory-toolbar button,
-  .inventory-heading-actions button,
-  .inventory-row-actions button,
-  .inventory-modal-actions button {
-    width: 100%;
-  }
-
-  .inventory-panel-heading {
-    flex-direction: column;
   }
 }
