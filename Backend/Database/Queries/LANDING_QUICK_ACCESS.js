@@ -1,4 +1,4 @@
-import { sql, pool, poolConnect } from "../Client.js";
+import { sql, getDatabase } from "../../Core/Database/connection.js";
 /**
  * @async @function insertAudit() inserts an audit record into the Application_Audit table in the database.
  * @param {Object} params - The parameters for the audit record
@@ -25,6 +25,7 @@ export async function insertAudit({
   actionType,
   changedBy = "SYSTEM"
 }) {
+  const pool = await getDatabase();
   await pool.request()
     .input("auditType", sql.NVarChar(50), auditType)
     .input("tableName", sql.NVarChar(128), tableName)
@@ -69,7 +70,7 @@ export async function insertAudit({
  * RETURN the array of quick access link objects
  */
 export async function getQuickAccessLinks() {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request().query(`
     SELECT
@@ -121,7 +122,7 @@ export async function createQuickAccessLink({
   file,
   createdBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("title", sql.NVarChar(100), title)
@@ -181,7 +182,7 @@ export async function createQuickAccessLink({
  * RETURN the retrieved image data and MIME type
  */
 export async function getQuickAccessImage(id) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, id)
@@ -209,7 +210,7 @@ export async function getQuickAccessImage(id) {
  * RETURN the number of rows affected by the delete operation
  */
 export async function deleteQuickAccessLink(id, changedBy = "SYSTEM") {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -276,7 +277,7 @@ export async function updateQuickAccessLink({
   file,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)

@@ -6,7 +6,7 @@ import ResourceImage from './ResourceImage.jsx';
 import QuickAccessModal from './QuickAccessModal.jsx';
 
 function QuickAccessPanel() {
-  const { user, ldapConfig, isSiteAdmin, canEditQuickAccess } = useAuth();
+  const { user, ldapConfig, hasPermission } = useAuth();
 
   const changedBy = user?.username || 'SYSTEM';
 
@@ -21,14 +21,16 @@ function QuickAccessPanel() {
   const [selectedDeleteIds, setSelectedDeleteIds] = useState([]);
 
   function getResourceImageUrl(imageUrl) {
-    if (!imageUrl) return null;
+  if (!imageUrl) return null;
 
-    if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-      return imageUrl;
-    }
-
-    return `${api.defaults.baseURL}${imageUrl}`;
+  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
+    return imageUrl;
   }
+
+  return imageUrl.startsWith('/')
+    ? imageUrl
+    : `/${imageUrl}`;
+}
 
   async function loadQuickAccessLinks() {
     try {
@@ -118,7 +120,7 @@ function QuickAccessPanel() {
             <p>Frequently used company systems.</p>
           </div>
 
-          {isSiteAdmin() || canEditQuickAccess() ? (
+          {hasPermission("int.dashboard.edit") && (
             <div className="resource-actions">
               <button
                 type="button"
@@ -165,9 +167,7 @@ function QuickAccessPanel() {
 
            
             </div> 
-              ):(
-                null
-              )}
+          )}
           
         </div>
 
@@ -252,7 +252,7 @@ function QuickAccessPanel() {
                     </div>
                   </a>
 
-                  {isSiteAdmin() || canEditQuickAccess() ? (
+                  {hasPermission("int.dashboard.edit") && (
                     <button
                       type="button"
                       className="resource-edit-button"
@@ -261,8 +261,6 @@ function QuickAccessPanel() {
                     >
                       <FontAwesomeIcon icon="edit" />
                     </button>
-                  ):(
-                    null
                   )}
                 </div>
               );

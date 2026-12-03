@@ -1,41 +1,22 @@
-import http from "http";
+import http from "node:http";
 import app from "./App.js";
-import { initADFS } from "./Auth/adfs.js";
-import { Server } from "socket.io";
-import { registerMessagesSocket } from "./Socket/messagesSocket.js";
-import https from "https";
-import fs from "fs";
 
-const PORT = 3001;
+const PORT = Number(process.env.PORT || 3001);
+const HOST = "127.0.0.1";
+const server = http.createServer(app);
 
-const allowedOrigins = [
-  "https://localhost:5173",
-  "https://127.0.0.1:5173",
-  "https://intweb.maets.net:5173"
-];
+server.listen(PORT, HOST, () => {
+  console.log(`[Server] Listening on http://${HOST}:${PORT}`);
+});
 
-try {
-  await initADFS();
+server.on("error", error => {
+  console.error("[Server] Error:", error);
+  process.exitCode = 1;
+});
 
-  const httpsServer = https.createServer({
-    key: fs.readFileSync("/etc/ssl/intweb/intweb.key"),
-    cert: fs.readFileSync("/etc/ssl/intweb/fullchain.pem")
-  }, app);
-  const io = new Server(httpsServer, {
-    cors: {
-      origin: allowedOrigins,
-      credentials: true
-    }
-  });
-
-  registerMessagesSocket(io);
-
-  httpsServer.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-  });
-
-  httpsServer.on("error", console.error);
-  httpsServer.on("close", () => console.log("SERVER CLOSED"));
-} catch (err) {
-  console.error("Startup failed:", err);
+function shutdown() {
+  server.close(() => process.exit(0));
 }
+
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);

@@ -1,10 +1,10 @@
 import "../Design/FrequentlyAsked.css";
 import { useEffect, useMemo, useState } from "react";
 import api from "../API/api.js";
+import { useAuth } from "../../Context/Context.jsx";
 
 function FrequentlyAsked() {
   const [categories, setCategories] = useState([]);
-  const [user, setUser] = useState(null);
   const [search, setSearch] = useState("");
   const [openId, setOpenId] = useState(null);
   const [message, setMessage] = useState("");
@@ -22,10 +22,11 @@ function FrequentlyAsked() {
   const [answer, setAnswer] = useState("");
 
   const [steps, setSteps] = useState([]);
+  const { hasPermission, user } = useAuth();
+  const canEditFAQ = hasPermission("int.faq.edit");
 
   useEffect(() => {
     loadFAQs();
-    loadUser();
   }, []);
 
   async function loadFAQs() {
@@ -37,21 +38,6 @@ function FrequentlyAsked() {
       setMessage("Failed to load FAQs.");
     }
   }
-
-  async function loadUser() {
-    try {
-      const res = await api.get("/api/me");
-      setUser(res.data);
-    } catch {
-      setUser(null);
-    }
-  }
-
-  const isAdmin = useMemo(() => {
-    return user?.groups?.some(group =>
-      group.toLowerCase().includes("admin")
-    );
-  }, [user]);
 
   const filteredCategories = useMemo(() => {
     const term = search.toLowerCase().trim();
@@ -132,11 +118,14 @@ function FrequentlyAsked() {
 function getFAQImageSrc(img) {
   if (!img) return "";
 
-  if (img.imageUrl?.startsWith("http://") || img.imageUrl?.startsWith("https://")) {
+  if (
+    img.imageUrl?.startsWith("http://") ||
+    img.imageUrl?.startsWith("https://")
+  ) {
     return img.imageUrl;
   }
 
-  return `${api.defaults.baseURL}/api/faq/step-images/${img.id}/image`;
+  return `/api/faq/step-images/${img.id}/image`;
 }
   function addLocalImage(stepIndex) {
     setSteps(prev =>
@@ -428,7 +417,7 @@ function getFAQImageSrc(img) {
             </p>
           </div>
 
-          {isAdmin && (
+          {canEditFAQ && (
             <button
               className="faq-admin-button"
               onClick={() => {
@@ -464,7 +453,7 @@ function getFAQImageSrc(img) {
                     {category.description && <p>{category.description}</p>}
                   </div>
 
-                  {isAdmin && (
+                  {canEditFAQ && (
                     <div className="faq-category-admin-actions">
                       <button onClick={() => openEditCategory(category)}>
                         Edit Category
@@ -536,7 +525,7 @@ function getFAQImageSrc(img) {
                             </div>
                           )}
 
-                          {isAdmin && (
+                          {canEditFAQ && (
                             <div className="faq-admin-row">
                               <button onClick={() => openEditFaq(faq, category)}>
                                 Edit FAQ

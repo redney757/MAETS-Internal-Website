@@ -1,5 +1,5 @@
 //.................................IMPORTS..............................................//
-import { sql, pool, poolConnect } from "../Client.js";
+import { sql, getDatabase } from "../../Core/Database/connection.js";
 /**
  * @async @function getNextPayrollPeriod() retrieves the next active payroll period from the database.
  * @returns {Object|null} The next active payroll period object or null if none found
@@ -9,7 +9,7 @@ import { sql, pool, poolConnect } from "../Client.js";
  * RETURN the next active payroll period object or null if none found
  */
 export async function getNextPayrollPeriod() {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request().query(`
     SELECT TOP 1
@@ -42,7 +42,7 @@ export async function getNextPayrollPeriod() {
  * RETURN the array of payroll period objects
  */
 export async function getPayrollPeriodsByYear(year) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("year", sql.Int, Number(year))
@@ -90,7 +90,7 @@ export async function createPayrollPeriod({
   payDate,
   createdBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("calendarYear", sql.Int, Number(calendarYear))
@@ -150,7 +150,7 @@ export async function updatePayrollPeriod({
   payDate,
   updatedBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -190,7 +190,7 @@ export async function updatePayrollPeriod({
  * RETURN the deleted payroll period object
  */
 export async function deletePayrollPeriod({ id, updatedBy }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -233,7 +233,7 @@ export async function generatePayrollPeriodsForYear({
   payDate,
   createdBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const targetYear = Number(calendarYear);
 
@@ -345,7 +345,7 @@ export async function generatePayrollPeriodsForYear({
  * RETURN the array of upcoming holiday objects
  */
 export async function getUpcomingHolidays(limit = 5) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("limit", sql.Int, Number(limit))
@@ -379,7 +379,7 @@ export async function getUpcomingHolidays(limit = 5) {
  * RETURN the array of holiday objects
  */
 export async function getHolidaysByYear(year) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("year", sql.Int, Number(year))
@@ -424,7 +424,7 @@ export async function createHoliday({
   notes,
   createdBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("calendarYear", sql.Int, Number(calendarYear))
@@ -479,7 +479,7 @@ export async function updateHoliday({
   notes,
   updatedBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -517,7 +517,7 @@ export async function updateHoliday({
  * RETURN the deleted holiday object or null if not found
  */
 export async function deleteHoliday({ id }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -543,7 +543,7 @@ export async function deleteHoliday({ id }) {
  * RETURN the array of distinct calendar years
  */
 export async function getPayrollHolidayYears() {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request().query(`
     SELECT DISTINCT CalendarYear
@@ -587,7 +587,7 @@ export async function getPayrollHolidayYears() {
  * RETURN the array of calendar events
  */
 export async function getCalendarMonth({ year, month }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("year", sql.Int, Number(year))
@@ -620,7 +620,7 @@ export async function getCalendarMonth({ year, month }) {
  * RETURN the array of calendar events
  */
 export async function getCalendarDay(date) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("date", sql.Date, date)
@@ -667,7 +667,7 @@ export async function createCalendarEvent({
   notes,
   createdBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("title", sql.NVarChar(200), title)
@@ -731,7 +731,7 @@ export async function updateCalendarEvent({
   notes,
   updatedBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -773,7 +773,7 @@ export async function updateCalendarEvent({
  * RETURN the deleted calendar event object
  */
 export async function deleteCalendarEvent({ id, updatedBy }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))

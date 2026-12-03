@@ -1,5 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  ContactRound,
+  Printer,
+  Search,
+  UsersRound,
+  LoaderCircle,
+  TriangleAlert,
+  UserRound,
+  Smartphone,
+  Phone,
+  BriefcaseBusiness
+} from "lucide-react";
 import "../Design/Directory.css";
 import api from "../API/api.js";
 
@@ -261,29 +272,15 @@ function Directory() {
 
   return (
     <div className="content dir-page">
+    
       <div className="dir-shell">
-        <header className="dir-header">
-          <div>
-            <h1 className="dir-header-title">
-              <FontAwesomeIcon icon="contact-book" />
-              Directory
-            </h1>
-
-            <p className="dir-header-subtitle">
-              Search employees by name, cell, DID, title, or extension.
-            </p>
-          </div>
-
-          <button type="button" className="dir-print-button" onClick={handlePrint}>
-            <FontAwesomeIcon icon="file-alt" />
-            Print Directory
-          </button>
-        </header>
+  
 
         <section className="dir-content">
           <div className="dir-toolbar">
+            <div className="dir-search-wrapper">
             <div className="dir-search-row">
-              <FontAwesomeIcon icon="search" />
+              <Search size={17} strokeWidth={1.9} />
 
               <input
                 id="dirSearchInput"
@@ -291,11 +288,17 @@ function Directory() {
                 placeholder="Search directory..."
                 value={filter}
                 onChange={event => setFilter(event.target.value)}
-              />
+              /> 
+              
+               
             </div>
-
+              <button type="button" className="dir-print-button" onClick={handlePrint}>
+            <Printer size={17} strokeWidth={1.9} />
+            Print
+          </button>
+          </div>
             <div className="dir-count">
-              <FontAwesomeIcon icon="users" />
+              <UsersRound size={16} strokeWidth={1.9} />
               {filteredUsers.length} shown
             </div>
 
@@ -311,21 +314,18 @@ function Directory() {
           <div className="dir-list">
             {pbxLoading ? (
               <div className="dir-state-card">
-                <FontAwesomeIcon className="dir-state-icon" icon="sync-alt" spin />
+                <LoaderCircle className="dir-state-icon dir-icon-spin" size={30} strokeWidth={1.8} />
                 <p>Loading directory...</p>
               </div>
             ) : pbxError ? (
               <div className="dir-state-card dir-state-error">
-                <FontAwesomeIcon
-                  className="dir-state-icon"
-                  icon="exclamation-triangle"
-                />
+                <TriangleAlert className="dir-state-icon" size={30} strokeWidth={1.8} />
                 <p>Unable to load directory.</p>
                 <span>{pbxError}</span>
               </div>
             ) : filteredUsers.length === 0 ? (
               <div className="dir-state-card">
-                <FontAwesomeIcon className="dir-state-icon" icon="search" />
+                <Search className="dir-state-icon" size={30} strokeWidth={1.8} />
                 <p>No matching users found.</p>
                 <span>Try a different search.</span>
               </div>
@@ -336,27 +336,26 @@ function Directory() {
                   key={user.id || `${user.displayname}-${user.default_extension}`}
                 >
                   <div className="dir-cell dir-name" data-label="Name">
-                    <FontAwesomeIcon icon="user" />
+                    <UserRound size={16} strokeWidth={1.8} />
                     <span>{displayValue(user.displayname)}</span>
                   </div>
 
                   <div className="dir-cell" data-label="Cell">
-                    <FontAwesomeIcon icon="mobile-alt" />
+                    <Smartphone size={16} strokeWidth={1.8} />
                     <span>{displayValue(user.cell)}</span>
                   </div>
 
                   <div className="dir-cell" data-label="DID">
-                    <FontAwesomeIcon icon="phone" />
+                    <Phone size={16} strokeWidth={1.8} />
                     <span>{displayValue(user.work)}</span>
                   </div>
 
                   <div className="dir-cell" data-label="Title">
-                    <FontAwesomeIcon icon="contact-card" />
+                    <BriefcaseBusiness size={16} strokeWidth={1.8} />
                     <span>{displayValue(user.title)}</span>
                   </div>
 
                   <div className="dir-cell dir-extension" data-label="Extension">
-                    <FontAwesomeIcon icon="phone" />
                     <span>{displayValue(user.default_extension)}</span>
                   </div>
                 </article>

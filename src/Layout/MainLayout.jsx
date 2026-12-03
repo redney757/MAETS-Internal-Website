@@ -1,16 +1,17 @@
+//Imports necessary modules and components for the main Layout
 import "../Design/MainLayout.css";
 import Logo from "../assets/Logo.avif";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../Context/Context";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import MessagesBadge from "../Content/MessagesBadge";
-
+import { LayoutDashboard, NotebookText, Folder, Settings, LogOut } from "lucide-react";
 function MainLayout() {
+  const { hasPermission } = useAuth();
   const {
     user,
     login,
     logout,
-    canAccessDMS
+    
   } = useAuth();
 
   async function handleLogout() {
@@ -22,11 +23,7 @@ function MainLayout() {
     }
   }
 
-  function getNavLinkClass({ isActive }) {
-    return isActive
-      ? "navigationLink selected"
-      : "navigationLink";
-  }
+
 
   function getNamedNavLinkClass(name) {
     return ({ isActive }) =>
@@ -77,16 +74,6 @@ function MainLayout() {
       isCollapsed ? "&rarr;" : "&larr;";
   }
 
-  const username = String(
-    user?.username ||
-    user?.AD_USERNAME ||
-    ""
-  ).toLowerCase();
-
-  const canAccessDepartments =
-    username === "readmin" ||
-    username === "ntadmin";
-
   return (
     <>
       <header
@@ -99,7 +86,19 @@ function MainLayout() {
             src={Logo}
             alt="MAETS logo"
           />
+        </div> 
+        {
+           user && (
+            
+             <div className="currentUserDiv">
+          <p className="userFirstInitial">{user?.givenName?.trim().charAt(0).toUpperCase()}</p>
+          <p>{user?.displayName}</p>
+
         </div>
+            
+          )
+        }
+       
       </header>
 
       <div className="sideNAVDiv nav">
@@ -121,8 +120,7 @@ function MainLayout() {
               to="/"
               end
             >
-              <FontAwesomeIcon icon="home" />
-
+              <LayoutDashboard size={18} strokeWidth={2} />
               <span className="navText">
                 Dashboard
               </span>
@@ -132,63 +130,21 @@ function MainLayout() {
               className={getNamedNavLinkClass("directory")}
               to="/directory"
             >
-              <FontAwesomeIcon icon="contact-book" />
-
+              <NotebookText size={18} strokeWidth={2} />
               <span className="navText">
                 Directory
               </span>
             </NavLink>
 
-            {user && canAccessDMS() && (
+            {hasPermission("dms.view") && (
               <NavLink
                 className={getNamedNavLinkClass("DMS")}
                 to="/document-management"
               >
-                <FontAwesomeIcon icon="file" />
+                  <Folder size={18} strokeWidth={2} />
 
                 <span className="navText">
-                  MAETS DMS
-                </span>
-              </NavLink>
-            )}
-
-            {user && (
-              <NavLink
-                className={getNamedNavLinkClass("messaging")}
-                to="/messages"
-              >
-                <FontAwesomeIcon icon="envelope" />
-
-                <span className="navText">
-                  Messaging
-                </span>
-
-                <MessagesBadge />
-              </NavLink>
-            )}
-
-            {canAccessDepartments && (
-              <NavLink
-                className={getNamedNavLinkClass("departments")}
-                to="/departments"
-              >
-                <FontAwesomeIcon icon="building" />
-
-                <span className="navText">
-                  Departments
-                </span>
-              </NavLink>
-            )}
-
-            {canAccessDepartments && (
-              <NavLink
-                className={getNamedNavLinkClass("certificates")}
-                to="/certificates"
-              >
-                <FontAwesomeIcon icon="certificate" />
-
-                <span className="navText">
-                  Certificates
+                  DMS
                 </span>
               </NavLink>
             )}
@@ -196,27 +152,22 @@ function MainLayout() {
             {user ? (
               <div id="accountLogoutDiv">
                 <div id="navLinkWrapper">
-                  <NavLink
-                    className={getNamedNavLinkClass("myAccount")}
-                    to="/myAccount"
-                  >
-                    <FontAwesomeIcon icon="user" />
-
-                    <span className="navText">
-                      Account
-                    </span>
-                  </NavLink>
-
-                  <NavLink
+                 
+                  { hasPermission("int.settings.edit") && (
+                    <>
+                    <NavLink
                     className={getNamedNavLinkClass("settings")}
                     to="/settings"
                   >
-                    <FontAwesomeIcon icon="cog" />
+                    <Settings size={18} strokeWidth={2} />
 
                     <span className="navText">
                       Settings
                     </span>
                   </NavLink>
+                    </>
+                  )}
+                  
                 </div>
 
                 <button
@@ -224,7 +175,7 @@ function MainLayout() {
                   className="navigationLink logout"
                   onClick={handleLogout}
                 >
-                  <FontAwesomeIcon icon="sign-out-alt" />
+                  <LogOut size={18} strokeWidth={2} />
 
                   <span className="navText">
                     Logout

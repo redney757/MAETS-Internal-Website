@@ -1,5 +1,5 @@
 //.................................IMPORTS..............................................//
-import { sql, pool, poolConnect } from "../Client.js"; //SEE Backend/Database/Client.js in the README.md for details on this file
+import { sql, getDatabase } from "../../Core/Database/connection.js"; //SEE Backend/Database/Client.js in the README.md for details on this file
 
 /**
  * @async @function getAnnouncements() retrieves all active landing announcements from the database.
@@ -13,7 +13,7 @@ import { sql, pool, poolConnect } from "../Client.js"; //SEE Backend/Database/Cl
  * RETURN the array of landing announcement objects
  */
 export async function getAnnouncements({ includeInactiveWindow = false } = {}) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const request = pool.request();
 
@@ -74,7 +74,7 @@ export async function createAnnouncement({
   isPinned,
   createdBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("title", sql.NVarChar(200), title)
@@ -138,7 +138,7 @@ export async function updateAnnouncement({
   isPinned,
   updatedBy
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))
@@ -181,7 +181,7 @@ export async function updateAnnouncement({
  * RETURN the deleted announcement object
  */
 export async function deleteAnnouncement({ id, updatedBy }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, Number(id))

@@ -4,7 +4,7 @@ import { useAuth } from "../../../Context/Context.jsx";
 
 function PayrollHolidaysPanel() {
   const currentYear = new Date().getFullYear();
-  const { user, isSiteAdmin } = useAuth();
+  const { user, hasPermission } = useAuth();
 
   const [year, setYear] = useState(currentYear);
   const [yearOptions, setYearOptions] = useState([currentYear]);
@@ -48,7 +48,7 @@ const yearHasPayroll =
   payrollRows.some(
     row => Number(row.CalendarYear) === Number(payrollForm.calendarYear)
   );
-  const canAdmin = Boolean(user && isSiteAdmin());
+  const canAdmin = Boolean(user && hasPermission("int.dashboard.edit"));
 
   const federalHolidayPresets = useMemo(() => {
     const targetYear = Number(holidayForm.calendarYear || year || currentYear);

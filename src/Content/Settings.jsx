@@ -1,703 +1,628 @@
 import "../Design/Settings.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../Context/Context";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useContext } from "react";
-import { AuthContext } from "../../Context/Context";
 import api from "../API/api.js";
+import PermissionMappings from "./PermissionMappings.jsx";
+
 
 function Settings() {
-  const { ldapConfig, user, isSiteAdmin} = useAuth();
+const { user, hasPermission } = useAuth();
+const canEditSettings = hasPermission("int.settings.edit");
   const [isEditing, setIsEditing] = useState(false);
-  const [viewingPassword, setViewingPassword] = useState(false);
+  
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [draftProviders, setDraftProviders] = useState({});
+  const [draftFailover, setDraftFailover] = useState(null);
 
-  const [syncingUsers, setSyncingUsers] = useState(false);
-  const [syncResult, setSyncResult] = useState(null);
-  const [syncError, setSyncError] = useState("");
+const [localAdminStatus, setLocalAdminStatus] = useState(null);
+const [localAdminLoading, setLocalAdminLoading] = useState(true);
+const [localAdminUsername, setLocalAdminUsername] = useState("admin");
+const [localAdminPassword, setLocalAdminPassword] = useState("");
+const [localAdminConfirmPassword, setLocalAdminConfirmPassword] = useState("");
+const [localAdminSaving, setLocalAdminSaving] = useState(false);
+const [localAdminMessage, setLocalAdminMessage] = useState("");
+const [localAdminError, setLocalAdminError] = useState("");
+const [currentLocalPassword, setCurrentLocalPassword] = useState("");
+const [newLocalPassword, setNewLocalPassword] = useState("");
+const [confirmNewLocalPassword, setConfirmNewLocalPassword] = useState("");
 
-  const [usersModalOpen, setUsersModalOpen] = useState(false);
-  const [usersLoading, setUsersLoading] = useState(false);
-  const [usersError, setUsersError] = useState("");
-  const [users, setUsers] = useState([]);
-  const [userSearch, setUserSearch] = useState("");
-  const [selectedLDAPUser, setSelectedLDAPUser] = useState(null);
-  const [selectedUserLoading, setSelectedUserLoading] = useState(false);
 
-  const [messageUsers, setMessageUsers] = useState([]);
-  const [notificationSettings, setNotificationSettings] = useState(null);
-  const [notificationSaving, setNotificationSaving] = useState(false);
-  const [notificationError, setNotificationError] = useState("");
-
-  const [form, setForm] = useState({
+  // INT_WEB_V2 Active Directory authentication settings.
+  const [adConfig, setAdConfig] = useState({
     LDAP_URL: "",
     LDAP_DOMAIN: "",
     LDAP_BASE_DN: "",
-    LDAP_USER_SYNC_BASE_DN: "",
-    LDAP_USER_SEARCH_FILTER: "",
-    MAETS_DMS_ADMIN_ROLE: "",
-    MAETS_DMS_USER_ROLE: "",
     LDAP_BIND_DN: "",
-    LDAP_BIND_PASSWORD: "",
-    SITE_USER_ROLE: "",
-    SITE_ADMIN_ROLE: ""
+    LDAP_BIND_PASSWORD: ""
   });
+  const [adPasswordSet, setAdPasswordSet] = useState(false);
+  const [adLoading, setAdLoading] = useState(true);
+  const [adSaving, setAdSaving] = useState(false);
+  const [adTesting, setAdTesting] = useState(false);
+  const [adDirty, setAdDirty] = useState(false);
+  const [adMessage, setAdMessage] = useState("");
+  const [adError, setAdError] = useState("");
 
-  const currentMessageUser = useMemo(() => {
-    if (!user || messageUsers.length === 0) return null;
+  // Database-backed AD FS settings; existing AD FS sign-in remains unchanged.
+  const [adfsConfig, setAdfsConfig] = useState({
+    ADFS_ISSUER: "",
+    ADFS_CLIENT_ID: "",
+    ADFS_CLIENT_SECRET: "",
+    ADFS_REDIRECT_URI: "https://intweb.maets.net/auth/callback",
+    ADFS_POST_LOGOUT_REDIRECT_URI: ""
+  });
+  const [adfsSecretSet, setAdfsSecretSet] = useState(false);
+  const [adfsLoading, setAdfsLoading] = useState(true);
+  const [adfsSaving, setAdfsSaving] = useState(false);
+  const [adfsTesting, setAdfsTesting] = useState(false);
+  const [adfsDirty, setAdfsDirty] = useState(false);
+  const [adfsMessage, setAdfsMessage] = useState("");
+  const [adfsError, setAdfsError] = useState("");
 
-    const username = String(user.username || user.AD_USERNAME || "").toLowerCase();
-    const email = String(user.email || user.EMAIL || "").toLowerCase();
-    const displayName = String(user.displayName || user.DISPLAY_NAME || "").toLowerCase();
-
-    return messageUsers.find(item =>
-      String(item.AD_USERNAME || "").toLowerCase() === username ||
-      String(item.EMAIL || "").toLowerCase() === email ||
-      String(item.DISPLAY_NAME || "").toLowerCase() === displayName
-    );
-  }, [user, messageUsers]);
-
-  const filteredUsers = useMemo(() => {
-    const term = userSearch.toLowerCase().trim();
-
-    if (!term) return users;
-
-    return users.filter(item =>
-      item.AD_USERNAME?.toLowerCase().includes(term) ||
-      item.DISPLAY_NAME?.toLowerCase().includes(term) ||
-      item.EMAIL?.toLowerCase().includes(term) ||
-      item.DEPARTMENT?.toLowerCase().includes(term) ||
-      item.TITLE?.toLowerCase().includes(term)
-    );
-  }, [users, userSearch]);
-
-
-  useEffect(() => {
-    if (!ldapConfig) return;
-
-    setForm({
-      LDAP_URL: ldapConfig.LDAP_URL ?? "",
-      LDAP_DOMAIN: ldapConfig.LDAP_DOMAIN ?? "",
-      LDAP_BASE_DN: ldapConfig.LDAP_BASE_DN ?? "",
-      LDAP_USER_SYNC_BASE_DN: ldapConfig.LDAP_USER_SYNC_BASE_DN ?? "",
-      LDAP_USER_SEARCH_FILTER: ldapConfig.LDAP_USER_SEARCH_FILTER ?? "",
-      MAETS_DMS_ADMIN_ROLE: ldapConfig.MAETS_DMS_ADMIN_ROLE ?? "",
-      MAETS_DMS_USER_ROLE: ldapConfig.MAETS_DMS_USER_ROLE ?? "",
-      LDAP_BIND_DN: ldapConfig.LDAP_BIND_DN ?? "",
-      LDAP_BIND_PASSWORD: ldapConfig.LDAP_BIND_PASSWORD ?? "",
-      SITE_USER_ROLE: ldapConfig.SITE_USER_ROLE ?? "",
-      SITE_ADMIN_ROLE: ldapConfig.SITE_ADMIN_ROLE ?? ""
-    });
-  }, [ldapConfig]);
+  const [authProviders, setAuthProviders] = useState([]);
+  const [authPolicy, setAuthPolicy] = useState(null);
+  const [authActionMessage, setAuthActionMessage] = useState("");
+  const [authActionError, setAuthActionError] = useState("");
 
   useEffect(() => {
-    if (!user) return;
+    if (user && !canEditSettings) {
+      window.location.href = "/";
+    }
+  }, [user, canEditSettings])
 
-    async function loadMessageUsers() {
+ useEffect(() => {
+    if (!user || !canEditSettings) {
+      setLocalAdminStatus(null);
+      setLocalAdminLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    async function loadLocalAdministrator() {
+      setLocalAdminLoading(true);
+      setLocalAdminError("");
       try {
-        const res = await api.get("/api/messages/users");
-        setMessageUsers(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error("Failed to load message users:", err.response?.data || err.message);
+        const response = await api.get("/api/admin/authentication/local-admin/status");
+        if (!cancelled) setLocalAdminStatus(response.data);
+      } catch (error) {
+        if (!cancelled) {
+          setLocalAdminStatus(null);
+          setLocalAdminError(
+            error.response?.data?.message ||
+            error.response?.data?.error ||
+            "Failed to load Local Administrator status."
+          );
+        }
+      } finally {
+        if (!cancelled) setLocalAdminLoading(false);
       }
     }
 
-    loadMessageUsers();
-  }, [user]);
+    loadLocalAdministrator();
+    return () => { cancelled = true; };
+  }, [user, canEditSettings]);
+
+ useEffect(() => {
+    if (!user || !canEditSettings) return;
+
+    let cancelled = false;
+
+    async function loadADConfiguration() {
+      setAdLoading(true);
+      setAdError("");
+      try {
+        const response = await api.get(
+          "/api/admin/authentication/providers/AD/configuration"
+        );
+        if (cancelled) return;
+
+        const configuration = response.data?.configuration ?? {};
+        setAdConfig({
+          LDAP_URL: configuration.LDAP_URL ?? "",
+          LDAP_DOMAIN: configuration.LDAP_DOMAIN ?? "",
+          LDAP_BASE_DN: configuration.LDAP_BASE_DN ?? "",
+          LDAP_BIND_DN: configuration.LDAP_BIND_DN ?? "",
+          LDAP_BIND_PASSWORD: ""
+        });
+        setAdPasswordSet(Boolean(configuration.LDAP_BIND_PASSWORD_SET));
+        setAdDirty(false);
+      } catch (error) {
+        if (!cancelled) {
+          setAdError(error.response?.data?.message ||
+            "Unable to load the new Active Directory authentication settings.");
+        }
+      } finally {
+        if (!cancelled) setAdLoading(false);
+      }
+    }
+
+    loadADConfiguration();
+    return () => { cancelled = true; };
+  }, [user, canEditSettings]);
 
   useEffect(() => {
-    if (!currentMessageUser?.Id) return;
-
-    async function loadNotificationSettings() {
+    if (!user || !canEditSettings) return;
+    let cancelled = false;
+    async function loadADFSConfiguration() {
+      setAdfsLoading(true);
+      setAdfsError("");
       try {
-        setNotificationError("");
+        const response = await api.get("/api/admin/authentication/providers/ADFS/configuration");
+        if (cancelled) return;
+        const config = response.data?.configuration ?? {};
+        setAdfsConfig({
+          ADFS_ISSUER: config.ADFS_ISSUER ?? "",
+          ADFS_CLIENT_ID: config.ADFS_CLIENT_ID ?? "",
+          ADFS_CLIENT_SECRET: "",
+          ADFS_REDIRECT_URI: config.ADFS_REDIRECT_URI ?? "https://intweb.maets.net/auth/callback",
+          ADFS_POST_LOGOUT_REDIRECT_URI: config.ADFS_POST_LOGOUT_REDIRECT_URI ?? ""
+        });
+        setAdfsSecretSet(Boolean(config.ADFS_CLIENT_SECRET_SET));
+        setAdfsDirty(false);
+      } catch (error) {
+        if (!cancelled) setAdfsError(error.response?.data?.message || "Unable to load AD FS settings.");
+      } finally {
+        if (!cancelled) setAdfsLoading(false);
+      }
+    }
+    loadADFSConfiguration();
+    return () => { cancelled = true; };
+  }, [user, canEditSettings]);
 
-        const res = await api.get("/api/messages/notifications/settings", {
-          params: { userId: currentMessageUser.Id }
+  useEffect(() => {
+    if (!user || !canEditSettings) return;
+    let cancelled = false;
+    async function loadPolicy() {
+      try {
+        const [providers, policy] = await Promise.all([
+          api.get("/api/admin/authentication/providers"),
+          api.get("/api/admin/authentication/policy")
+        ]);
+        if (cancelled) return;
+        setAuthProviders(providers.data);
+        setAuthPolicy(policy.data);
+        setDraftProviders({});
+        setDraftFailover(null);
+      } catch(e) { if(!cancelled)setAuthActionError(e.response?.data?.message || "Unable to read authentication policy"); }
+    }
+    loadPolicy();
+    return () => {cancelled=true;};
+  }, [user, canEditSettings]);
+
+ 
+
+async function initializeLocalAdmin() {
+    if (localAdminSaving || localAdminStatus?.isConfigured) {
+        return;
+    }
+
+    setLocalAdminMessage("");
+    setLocalAdminError("");
+
+    if (!localAdminUsername.trim()) {
+        setLocalAdminError("Administrator username is required.");
+        return;
+    }
+
+    if (localAdminPassword.length < 12) {
+        setLocalAdminError(
+            "Password must contain at least 12 characters."
+        );
+        return;
+    }
+
+    if (localAdminPassword !== localAdminConfirmPassword) {
+        setLocalAdminError("Passwords do not match.");
+        return;
+    }
+
+    try {
+        setLocalAdminSaving(true);
+
+        // Obtain the CSRF token associated with this session.
+        const tokenResponse = await api.get(
+            "/api/admin/authentication/csrf-token"
+        );
+
+        // Create the single Local Administrator account.
+        const response = await api.post(
+            "/api/admin/authentication/local-admin/initialize",
+            {
+                username: localAdminUsername.trim(),
+                password: localAdminPassword
+            },
+            {
+                headers: {
+                    "X-CSRF-Token": tokenResponse.data.csrfToken
+                }
+            }
+        );
+
+        setLocalAdminPassword("");
+        setLocalAdminConfirmPassword("");
+
+        setLocalAdminStatus({
+            isConfigured: true
         });
 
-        setNotificationSettings(res.data);
-      } catch (err) {
-        console.error("Failed to load notification settings:", err.response?.data || err.message);
-        setNotificationError("Failed to load notification settings.");
-      }
-    }
-
-    loadNotificationSettings();
-  }, [currentMessageUser?.Id]);
-
- async function updateDesktopNotifications(enabled) {
-  if (!currentMessageUser?.Id) return;
-
-  try {
-    setNotificationSaving(true);
-    setNotificationError("");
-
-    if (enabled) {
-      if (!("Notification" in window)) {
-        setNotificationError("This browser does not support desktop notifications.");
-        return;
-      }
-
-      if (!window.isSecureContext) {
-        setNotificationError("Desktop notifications require HTTPS.");
-        return;
-      }
-
-      if (Notification.permission === "denied") {
-        setNotificationError(
-          "Notifications are blocked in this browser. In Edge, click the lock icon next to the address bar, open Site permissions, and set Notifications to Allow."
+        setLocalAdminMessage(
+            response.data.message ||
+            "Local Administrator initialized successfully."
         );
-        return;
-      }
-
-      const permission = await Notification.requestPermission();
-
-      if (permission !== "granted") {
-        setNotificationError(
-          "Notification permission was not granted. In Edge, click the lock icon next to the address bar, open Site permissions, and set Notifications to Allow."
+    } catch (error) {
+        setLocalAdminError(
+            error.response?.data?.message ||
+            "Failed to initialize Local Administrator."
         );
-        return;
-      }
-
-      new Notification("Notifications enabled", {
-        body: "You will receive desktop notifications for new messages."
-      });
+    } finally {
+        setLocalAdminSaving(false);
     }
-
-    const res = await api.put("/api/messages/notifications/settings", {
-      userId: currentMessageUser.Id,
-      desktopNotificationsEnabled: enabled,
-      browserNotificationsEnabled: enabled,
-      soundEnabled: true
-    });
-    if (!enabled) {
-  localStorage.removeItem("notificationPermissionNudgeDismissed");
 }
 
-    setNotificationSettings(res.data);
-  } catch (err) {
-    console.error("Failed to save notification settings:", err.response?.data || err.message);
-    setNotificationError("Failed to save notification setting.");
-  } finally {
-    setNotificationSaving(false);
+  function handleADChange(event) {
+    const { name, value } = event.target;
+    setAdConfig(previous => ({ ...previous, [name]: value }));
+    setAdDirty(true);
+    setAdMessage("");
+    setAdError("");
   }
-}
 
-  function handleChange(e) {
-    const { name, value } = e.target;
+  async function getAuthenticationSettingsCsrfToken() {
+    const response = await api.get("/api/admin/authentication/csrf-token");
+    return response.data.csrfToken;
+  }
 
-    setForm(prev => ({
-      ...prev,
-      [name]: value
-    }));
+  async function saveADConfiguration() {
+    if (adSaving || adTesting || adLoading) return;
+    setAdSaving(true);
+    setAdMessage("");
+    setAdError("");
+
+    try {
+      const required = ["LDAP_URL", "LDAP_DOMAIN", "LDAP_BASE_DN", "LDAP_BIND_DN"];
+      if (required.some(name => !adConfig[name].trim())) {
+        setAdError("Complete all Active Directory connection fields before saving.");
+        return;
+      }
+      if (!adPasswordSet && !adConfig.LDAP_BIND_PASSWORD) {
+        setAdError("Enter the LDAP bind password before saving.");
+        return;
+      }
+
+      const payload = Object.fromEntries(
+        required.map(name => [name, adConfig[name].trim()])
+      );
+      if (adConfig.LDAP_BIND_PASSWORD) {
+        payload.LDAP_BIND_PASSWORD = adConfig.LDAP_BIND_PASSWORD;
+      }
+
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      await api.put(
+        "/api/admin/authentication/providers/AD/configuration",
+        payload,
+        { headers: { "X-CSRF-Token": csrfToken } }
+      );
+
+      setAdPasswordSet(adPasswordSet || Boolean(payload.LDAP_BIND_PASSWORD));
+      setAdConfig(previous => ({ ...previous, LDAP_BIND_PASSWORD: "" }));
+      setAdDirty(false);
+      setAdMessage("Active Directory configuration saved. Test the connection before enabling it.");
+    } catch (error) {
+      setAdError(error.response?.data?.message || "Failed to save Active Directory configuration.");
+    } finally {
+      setAdSaving(false);
+    }
+  }
+
+  async function testADConfiguration() {
+    if (adSaving || adTesting || adLoading) return;
+
+    setAdMessage("");
+    setAdError("");
+
+    const required = ["LDAP_URL", "LDAP_DOMAIN", "LDAP_BASE_DN", "LDAP_BIND_DN"];
+    if (required.some(name => !adConfig[name]?.trim())) {
+      setAdError("Complete all Active Directory connection fields before testing.");
+      return;
+    }
+    if (!adConfig.LDAP_BIND_PASSWORD && !adPasswordSet) {
+      setAdError("Enter the LDAP bind password before testing.");
+      return;
+    }
+
+    setAdTesting(true);
+    try {
+      const payload = Object.fromEntries(
+        required.map(name => [name, adConfig[name].trim()])
+      );
+      // Empty password means use the existing encrypted value on the server.
+      // Never send a password placeholder or a decrypted stored password.
+      if (adConfig.LDAP_BIND_PASSWORD) {
+        payload.LDAP_BIND_PASSWORD = adConfig.LDAP_BIND_PASSWORD;
+      }
+
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      const response = await api.post(
+        "/api/admin/authentication/providers/AD/test",
+        payload,
+        { headers: { "X-CSRF-Token": csrfToken } }
+      );
+      setAdMessage(
+        `${response.data.message || "Active Directory connection test passed."} ${
+          adDirty ? "(Unsaved settings tested; no changes saved.)" : "(Current form tested.)"
+        }`
+      );
+    } catch (error) {
+      setAdError(error.response?.data?.message || "Active Directory connection test failed.");
+    } finally {
+      setAdTesting(false);
+    }
+  }
+
+  function handleADFSChange(event) {
+    const { name, value } = event.target;
+    setAdfsConfig(previous => ({ ...previous, [name]: value }));
+    setAdfsDirty(true);
+    setAdfsMessage("");
+    setAdfsError("");
+  }
+
+  function getADFSPayload() {
+    const payload = {
+      ADFS_ISSUER: adfsConfig.ADFS_ISSUER.trim(),
+      ADFS_CLIENT_ID: adfsConfig.ADFS_CLIENT_ID.trim(),
+      ADFS_REDIRECT_URI: adfsConfig.ADFS_REDIRECT_URI.trim(),
+      ADFS_POST_LOGOUT_REDIRECT_URI: adfsConfig.ADFS_POST_LOGOUT_REDIRECT_URI.trim()
+    };
+    if (adfsConfig.ADFS_CLIENT_SECRET) {
+      payload.ADFS_CLIENT_SECRET = adfsConfig.ADFS_CLIENT_SECRET;
+    }
+    return payload;
+  }
+
+  function validateADFSForm() {
+    if (!adfsConfig.ADFS_ISSUER.trim() || !adfsConfig.ADFS_CLIENT_ID.trim() ||
+        !adfsConfig.ADFS_REDIRECT_URI.trim()) {
+      return "Issuer, client ID and redirect URI are required.";
+    }
+    if (!adfsConfig.ADFS_CLIENT_SECRET && !adfsSecretSet) {
+      return "Enter the AD FS client secret.";
+    }
+    return "";
+  }
+
+  async function saveADFSConfiguration() {
+    if (adfsSaving || adfsTesting || adfsLoading) return;
+    setAdfsMessage("");
+    setAdfsError("");
+    const error = validateADFSForm();
+    if (error) { setAdfsError(error); return; }
+    setAdfsSaving(true);
+    try {
+      const payload = getADFSPayload();
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      await api.put("/api/admin/authentication/providers/ADFS/configuration", payload,
+        { headers: { "X-CSRF-Token": csrfToken } });
+      setAdfsSecretSet(adfsSecretSet || Boolean(payload.ADFS_CLIENT_SECRET));
+      setAdfsConfig(previous => ({ ...previous, ADFS_CLIENT_SECRET: "" }));
+      setAdfsDirty(false);
+      setAdfsMessage("AD FS settings saved. Complete a real OIDC sign-in test before enabling the provider.");
+    } catch (error) {
+      setAdfsError(error.response?.data?.message || "Failed to save AD FS settings.");
+    } finally {
+      setAdfsSaving(false);
+    }
+  }
+
+  async function testADFSConfiguration() {
+    if (adfsSaving || adfsTesting || adfsLoading) return;
+    setAdfsMessage("");
+    setAdfsError("");
+    const error = validateADFSForm();
+    if (error) { setAdfsError(error); return; }
+    setAdfsTesting(true);
+    try {
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      const response = await api.post("/api/admin/authentication/providers/ADFS/test",
+        getADFSPayload(), { headers: { "X-CSRF-Token": csrfToken } });
+      setAdfsMessage(`${response.data.message || "AD FS discovery passed."} ${
+        adfsDirty ? "(Unsaved settings tested; nothing saved.)" : "(Current form tested.)"
+      }`);
+    } catch (error) {
+      setAdfsError(error.response?.data?.message || "AD FS discovery test failed.");
+    } finally {
+      setAdfsTesting(false);
+    }
+  }
+
+  async function refreshAuthenticationPolicy() {
+    const [providers, policy] = await Promise.all([
+      api.get("/api/admin/authentication/providers"),
+      api.get("/api/admin/authentication/policy")
+    ]);
+    setAuthProviders(providers.data);
+    setAuthPolicy(policy.data);
+    setDraftProviders({});
+    setDraftFailover(null);
+  }
+  const providerByCode = code => authProviders.find(p => p.ProviderCode === code);
+
+  function providerEnabled(code) {
+    return Object.prototype.hasOwnProperty.call(draftProviders, code)
+      ? draftProviders[code]
+      : Boolean(providerByCode(code)?.IsEnabled);
+  }
+
+  function setProviderEnabled(code, enabled) {
+    if (!isEditing || settingsSaving) return;
+    setDraftProviders(previous => ({ ...previous, [code]: enabled }));
+  }
+
+  function setFailover(enabled) {
+    if (!isEditing || settingsSaving) return;
+    setDraftFailover(enabled);
+  }
+
+  async function testLocalAdministratorPassword() {
+    setLocalAdminMessage("");
+    setLocalAdminError("");
+    if (!currentLocalPassword) {
+      setLocalAdminError("Enter the current administrator password to test it.");
+      return;
+    }
+    setLocalAdminSaving(true);
+    try {
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      await api.post("/api/admin/authentication/local-admin/test", {
+        password: currentLocalPassword
+      }, { headers: { "X-CSRF-Token": csrfToken } });
+      setLocalAdminMessage("Local Administrator password verified.");
+    } catch (error) {
+      setLocalAdminError(error.response?.data?.message || "Password verification failed.");
+    } finally {
+      setLocalAdminSaving(false);
+    }
+  }
+
+  async function changeLocalAdministratorPassword() {
+    setLocalAdminMessage("");
+    setLocalAdminError("");
+    if (!currentLocalPassword || newLocalPassword.length < 12 || newLocalPassword !== confirmNewLocalPassword) {
+      setLocalAdminError("Enter the current password and a matching new password of at least 12 characters.");
+      return;
+    }
+    setLocalAdminSaving(true);
+    try {
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      await api.put("/api/admin/authentication/local-admin/password", {
+        currentPassword: currentLocalPassword,
+        newPassword: newLocalPassword
+      }, { headers: { "X-CSRF-Token": csrfToken } });
+      setCurrentLocalPassword("");
+      setNewLocalPassword("");
+      setConfirmNewLocalPassword("");
+      setLocalAdminMessage("Local Administrator password updated.");
+    } catch (error) {
+      setLocalAdminError(error.response?.data?.message || "Unable to change Local Administrator password.");
+    } finally {
+      setLocalAdminSaving(false);
+    }
   }
 
   function handleEdit() {
     setIsEditing(true);
-    setViewingPassword(false);
   }
 
   function handleCancel() {
-    if (!ldapConfig) return;
+    
 
-    setForm({
-      LDAP_URL: ldapConfig.LDAP_URL ?? "",
-      LDAP_DOMAIN: ldapConfig.LDAP_DOMAIN ?? "",
-      LDAP_BASE_DN: ldapConfig.LDAP_BASE_DN ?? "",
-      LDAP_USER_SYNC_BASE_DN: ldapConfig.LDAP_USER_SYNC_BASE_DN ?? "",
-      LDAP_USER_SEARCH_FILTER: ldapConfig.LDAP_USER_SEARCH_FILTER ?? "",
-      MAETS_DMS_ADMIN_ROLE: ldapConfig.MAETS_DMS_ADMIN_ROLE ?? "",
-      MAETS_DMS_USER_ROLE: ldapConfig.MAETS_DMS_USER_ROLE ?? "",
-      LDAP_BIND_DN: ldapConfig.LDAP_BIND_DN ?? "",
-      LDAP_BIND_PASSWORD: ldapConfig.LDAP_BIND_PASSWORD ?? "",
-      SITE_USER_ROLE: ldapConfig.SITE_USER_ROLE ?? "",
-      SITE_ADMIN_ROLE: ldapConfig.SITE_ADMIN_ROLE ?? ""
-    });
-
+    setDraftProviders({});
+    setDraftFailover(null);
+    setAdDirty(false);
+    setAdfsDirty(false);
+    setCurrentLocalPassword("");
+    setNewLocalPassword("");
+    setConfirmNewLocalPassword("");
+    setLocalAdminPassword("");
+    setLocalAdminConfirmPassword("");
+    setAdError("");
+    setAdfsError("");
+    setAuthActionError("");
+    // Read the saved values again rather than keeping abandoned edits.
+    Promise.all([
+      api.get("/api/admin/authentication/providers/AD/configuration"),
+      api.get("/api/admin/authentication/providers/ADFS/configuration")
+    ]).then(([ad, adfs]) => {
+      const a = ad.data?.configuration ?? {};
+      const f = adfs.data?.configuration ?? {};
+      setAdConfig({
+        LDAP_URL: a.LDAP_URL ?? "", LDAP_DOMAIN: a.LDAP_DOMAIN ?? "",
+        LDAP_BASE_DN: a.LDAP_BASE_DN ?? "", LDAP_BIND_DN: a.LDAP_BIND_DN ?? "",
+        LDAP_BIND_PASSWORD: ""
+      });
+      setAdPasswordSet(Boolean(a.LDAP_BIND_PASSWORD_SET));
+      setAdfsConfig({
+        ADFS_ISSUER: f.ADFS_ISSUER ?? "", ADFS_CLIENT_ID: f.ADFS_CLIENT_ID ?? "",
+        ADFS_CLIENT_SECRET: "", ADFS_REDIRECT_URI: f.ADFS_REDIRECT_URI ?? "",
+        ADFS_POST_LOGOUT_REDIRECT_URI: f.ADFS_POST_LOGOUT_REDIRECT_URI ?? ""
+      });
+      setAdfsSecretSet(Boolean(f.ADFS_CLIENT_SECRET_SET));
+    }).catch(() => setAuthActionError("Unable to reload saved authentication settings."));
     setIsEditing(false);
-    setViewingPassword(false);
   }
 
   async function handleSave() {
+    if (!isEditing || settingsSaving) return;
+    setSettingsSaving(true);
+    setAuthActionError("");
     try {
-      const {
-        LDAP_URL,
-        LDAP_DOMAIN,
-        LDAP_BASE_DN,
-        LDAP_USER_SYNC_BASE_DN,
-        LDAP_USER_SEARCH_FILTER,
-        MAETS_DMS_ADMIN_ROLE,
-        MAETS_DMS_USER_ROLE,
-        LDAP_BIND_DN,
-        LDAP_BIND_PASSWORD,
-        SITE_USER_ROLE,
-        SITE_ADMIN_ROLE
-      } = form;
-
-      if (
-        !LDAP_URL ||
-        !LDAP_DOMAIN ||
-        !LDAP_BASE_DN ||
-        !LDAP_BIND_DN ||
-        !LDAP_BIND_PASSWORD ||
-        !SITE_USER_ROLE ||
-        !SITE_ADMIN_ROLE
-      ) {
-        alert("Please fill in all required fields.");
-        return;
+      // Save the edited provider configuration before switching provider flags.
+      const csrfToken = await getAuthenticationSettingsCsrfToken();
+      const savedADConfiguration = adDirty;
+      const savedADFSConfiguration = adfsDirty;
+      if (adDirty) {
+        const required = ["LDAP_URL", "LDAP_DOMAIN", "LDAP_BASE_DN", "LDAP_BIND_DN"];
+        if (required.some(name => !adConfig[name].trim()) || (!adPasswordSet && !adConfig.LDAP_BIND_PASSWORD)) {
+          throw new Error("Complete the Active Directory fields and password before saving.");
+        }
+        const payload = Object.fromEntries(required.map(name => [name, adConfig[name].trim()]));
+        if (adConfig.LDAP_BIND_PASSWORD) payload.LDAP_BIND_PASSWORD = adConfig.LDAP_BIND_PASSWORD;
+        await api.put("/api/admin/authentication/providers/AD/configuration", payload,
+          { headers: { "X-CSRF-Token": csrfToken } });
+        setAdPasswordSet(true);
+        setAdConfig(previous => ({ ...previous, LDAP_BIND_PASSWORD: "" }));
+        setAdDirty(false);
+      }
+      if (adfsDirty) {
+        const error = validateADFSForm();
+        if (error) throw new Error(error);
+        await api.put("/api/admin/authentication/providers/ADFS/configuration", getADFSPayload(),
+          { headers: { "X-CSRF-Token": csrfToken } });
+        setAdfsSecretSet(true);
+        setAdfsConfig(previous => ({ ...previous, ADFS_CLIENT_SECRET: "" }));
+        setAdfsDirty(false);
       }
 
-      const payload = {
-        LDAP_URL: LDAP_URL.trim(),
-        LDAP_DOMAIN: LDAP_DOMAIN.trim(),
-        LDAP_BASE_DN: LDAP_BASE_DN.trim(),
-        LDAP_USER_SYNC_BASE_DN: LDAP_USER_SYNC_BASE_DN.trim() || null,
-        LDAP_USER_SEARCH_FILTER: LDAP_USER_SEARCH_FILTER.trim() || null,
-        MAETS_DMS_ADMIN_ROLE: MAETS_DMS_ADMIN_ROLE.trim() || null,
-        MAETS_DMS_USER_ROLE: MAETS_DMS_USER_ROLE.trim() || null,
-        LDAP_BIND_DN: LDAP_BIND_DN.trim(),
-        SITE_USER_ROLE: SITE_USER_ROLE.trim(),
-        SITE_ADMIN_ROLE: SITE_ADMIN_ROLE.trim(),
-        UPDATED_BY: user?.username
-      };
-
-      if (LDAP_BIND_PASSWORD.trim() !== (ldapConfig?.LDAP_BIND_PASSWORD ?? "").trim()) {
-        payload.LDAP_BIND_PASSWORD = LDAP_BIND_PASSWORD.trim();
+      // Apply pending enable/disable choices only after Save Settings is pressed.
+      // Enabled providers are validated by the existing protected endpoint.
+      for (const code of ["AD", "ADFS", "LOCAL"]) {
+        const changed = Object.prototype.hasOwnProperty.call(draftProviders, code);
+        const currentEnabled = Boolean(providerByCode(code)?.IsEnabled);
+        const requestedEnabled = changed ? draftProviders[code] : currentEnabled;
+        // Saving new AD/ADFS configuration clears IsConfigured server-side.
+        // Re-verify an enabled provider, even when the switch was not touched.
+        const configChanged = (code === "AD" && savedADConfiguration) ||
+          (code === "ADFS" && savedADFSConfiguration);
+        if ((!changed || currentEnabled === requestedEnabled) && !(requestedEnabled && configChanged)) continue;
+        await api.put(`/api/admin/authentication/providers/${code}/enabled`,
+          { enabled: requestedEnabled },
+          { headers: { "X-CSRF-Token": csrfToken } });
       }
-
-      const response = await api.put("/api/settings", payload);
-
-      alert(response.data?.message || "Settings updated successfully.");
-
+      if (draftFailover !== null) {
+        await api.put("/api/admin/authentication/policy", {
+          primary: "ADFS", secondary: draftFailover ? "AD" : null,
+          failover: draftFailover
+        }, { headers: { "X-CSRF-Token": csrfToken } });
+      }
+      await refreshAuthenticationPolicy();
       setIsEditing(false);
-      setViewingPassword(false);
+        setAuthActionMessage("Settings saved.");
     } catch (error) {
-      console.error("Error saving settings:", error.response?.data || error.message);
-
-      alert(
-        error.response?.data?.error ||
-        error.response?.data?.message ||
-        error.message ||
-        "Failed to save settings."
-      );
-    }
-  }
-
-  async function handleSyncLDAPUsers() {
-    const syncBase =
-      form.LDAP_USER_SYNC_BASE_DN?.trim() ||
-      form.LDAP_BASE_DN?.trim();
-
-    const confirmed = window.confirm(
-      `Sync users from Active Directory now?\n\nSearch base:\n${syncBase}\n\nThis will create/update users and disable users no longer found in that sync scope.`
-    );
-
-    if (!confirmed) return;
-
-    try {
-      setSyncingUsers(true);
-      setSyncResult(null);
-      setSyncError("");
-
-      const res = await api.post("/api/settings/sync-ldap-users", {
-        changedBy: user?.username || "SYSTEM"
-      });
-
-      setSyncResult(res.data?.result || null);
-    } catch (err) {
-      console.error("LDAP sync failed:", err.response?.data || err.message);
-
-      setSyncError(
-        err.response?.data?.error ||
-        err.response?.data?.message ||
-        err.message ||
-        "LDAP sync failed."
-      );
+      setAuthActionError(error.response?.data?.message || error.response?.data?.error || error.message || "Could not save Settings.");
     } finally {
-      setSyncingUsers(false);
-    }
-  }
-
-  async function openLDAPUsersModal() {
-    try {
-      setUsersModalOpen(true);
-      setUsersLoading(true);
-      setUsersError("");
-      setUserSearch("");
-      setSelectedLDAPUser(null);
-
-      const response = await api.get("/api/settings/ldap-users");
-      setUsers(response.data || []);
-    } catch (err) {
-      console.error("Failed to load LDAP users:", err.response?.data || err.message);
-      setUsersError(
-        err.response?.data?.message ||
-        err.response?.data?.error ||
-        "Failed to load users."
-      );
-    } finally {
-      setUsersLoading(false);
-    }
-  }
-
-  function closeLDAPUsersModal() {
-    setUsersModalOpen(false);
-    setUsers([]);
-    setUserSearch("");
-    setSelectedLDAPUser(null);
-    setUsersError("");
-  }
-
-  function selectLDAPUser(item) {
-    setSelectedLDAPUser(item);
-    setSelectedUserLoading(false);
-  }
-
-  function formatDate(value) {
-    if (!value) return "N/A";
-
-    const cleanValue = String(value).replace("Z", "");
-    const date = new Date(cleanValue);
-
-    if (Number.isNaN(date.getTime())) {
-      return "N/A";
-    }
-
-    return date.toLocaleString("en-US", {
-      timeZone: "America/New_York",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "numeric",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: true
-    });
-  }
-
-  function parseRoles(value) {
-    if (!value) return [];
-
-    try {
-      const parsed = JSON.parse(value);
-      return Array.isArray(parsed) ? parsed : [String(parsed)];
-    } catch {
-      return [String(value)];
+      setSettingsSaving(false);
     }
   }
 
   return (
-    <div className="content settingsPage">
+    <>
+    {user && canEditSettings ? (
+      <div className="content settingsPage">
       <div className="settingsShell">
         <div className="settingsHeader">
           <h1>Settings</h1>
-        </div>
-
-        <div className="settingsContent">
-          <section className="settingsCard">
-            <h2>Messaging</h2>
-
-            <div className="settingsField">
-              <label>Desktop Notifications</label>
-
-              <div className="settingsRadioRow">
-                <label className="settingsRadioOption">
-                  <input
-                    type="radio"
-                    name="desktopNotifications"
-                    checked={Boolean(notificationSettings?.DesktopNotificationsEnabled)}
-                    disabled={notificationSaving || !currentMessageUser?.Id}
-                    onChange={() => updateDesktopNotifications(true) }
-                  />
-                  <span>Enabled</span>
-                </label>
-
-                <label className="settingsRadioOption">
-                  <input
-                    type="radio"
-                    name="desktopNotifications"
-                    checked={!Boolean(notificationSettings?.DesktopNotificationsEnabled)}
-                    disabled={notificationSaving || !currentMessageUser?.Id}
-                    onChange={() => updateDesktopNotifications(false)}
-                  />
-                  <span>Disabled</span>
-                </label>
-              </div>
-
-              <p className="settingsFieldHint">
-                User-specific setting. Desktop notifications require HTTPS and browser permission.
-              </p>
-              <p className="settingsFieldHint">
-  Browser permission:{" "}
-  {"Notification" in window ? Notification.permission : "Not supported"}
-</p>
-
-              {notificationError && (
-                <div className="settingsSyncError">
-                  {notificationError}
-                </div>
-              )}
-            </div>
-          </section>
-
-          {isSiteAdmin() ? (
-            <>
-              <section className="settingsCard">
-                <h2>Active Directory</h2>
-
-                <div className="settingsField">
-                  <label>Server URL</label>
-                  <input
-                    type="text"
-                    name="LDAP_URL"
-                    value={form.LDAP_URL}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="settingsField">
-                  <label>Domain Name</label>
-                  <input
-                    type="text"
-                    name="LDAP_DOMAIN"
-                    value={form.LDAP_DOMAIN}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="settingsField">
-                  <label>Base DN</label>
-                  <input
-                    type="text"
-                    name="LDAP_BASE_DN"
-                    value={form.LDAP_BASE_DN}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                    placeholder="DC=maets,DC=net"
-                  />
-                </div>
-
-                <div className="settingsField">
-                  <label>User Sync Base DN</label>
-                  <input
-                    type="text"
-                    name="LDAP_USER_SYNC_BASE_DN"
-                    value={form.LDAP_USER_SYNC_BASE_DN}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                    placeholder="OU=OnSite,DC=maets,DC=net"
-                  />
-                  <p className="settingsFieldHint">
-                    Optional. Manual LDAP user sync will search this OU. If blank,
-                    it falls back to the Base DN.
-                  </p>
-                </div>
-                <div className="settingsField">
-  <label>LDAP User Search Filter</label>
-  <input
-    name="LDAP_USER_SEARCH_FILTER"
-    value={form.LDAP_USER_SEARCH_FILTER}
-    onChange={handleChange}
-    disabled={!isEditing}
-    placeholder="(&(objectCategory=person)(objectClass=user)(sAMAccountName=*))"
-  />
-
-  <p className="settingsFieldHint">
-    Optional LDAP filter used by manual user sync. Example: filter users by ROLE_USER membership. It is recommended to only modify the "memberOf" parameter.
-  </p>
-</div>
-
-                <div className="settingsField">
-                  <label>LDAP Bind DN</label>
-                  <input
-                    type="text"
-                    name="LDAP_BIND_DN"
-                    value={form.LDAP_BIND_DN}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="settingsField passwordField">
-                  <label>LDAP Bind Password</label>
-
-                  <div className="passwordInputWrap">
-                    <input
-                      type={viewingPassword ? "text" : "password"}
-                      name="LDAP_BIND_PASSWORD"
-                      value={form.LDAP_BIND_PASSWORD}
-                      onChange={handleChange}
-                      disabled={!isEditing}
-                      placeholder="LDAP bind password"
-                    />
-
-                    <button
-                      type="button"
-                      className="showPassButton"
-                      onClick={() => setViewingPassword(prev => !prev)}
-                      disabled={!isEditing}
-                      title={viewingPassword ? "Hide password" : "Show password"}
-                    >
-                      <FontAwesomeIcon icon={viewingPassword ? "eye-slash" : "eye"} />
-                    </button>
-                  </div>
-                </div>
-              </section>
-
-              <section className="settingsCard">
-                <h2>Site</h2>
-               
-                <div className="settingsField">
-                  <label>Default User Role</label>
-                  <input
-                    type="text"
-                    name="SITE_USER_ROLE"
-                    placeholder="CN=Example,DC=CONTOSO,DC=com"
-                    value={form.SITE_USER_ROLE}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-
-                <div className="settingsField">
-                  <label>Admin User Role</label>
-                  <input
-                    type="text"
-                    name="SITE_ADMIN_ROLE"
-                    placeholder="CN=Example,DC=CONTOSO,DC=com"
-                    value={form.SITE_ADMIN_ROLE}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div className="settingsField">
-                  <label>MAETS DMS Admin Role</label>
-                  <input
-                    type="text"
-                    name="MAETS_DMS_ADMIN_ROLE"
-                    placeholder="CN=Example,DC=CONTOSO,DC=com"
-                    value={form.MAETS_DMS_ADMIN_ROLE}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-                <div className="settingsField">
-                  <label>MAETS DMS USER Role</label>
-                  <input
-                    type="text"
-                    name="MAETS_DMS_USER_ROLE"
-                    placeholder="CN=Example,DC=CONTOSO,DC=com"
-                    value={form.MAETS_DMS_USER_ROLE}
-                    onChange={handleChange}
-                    disabled={!isEditing}
-                  />
-                </div>
-              </section>
-
-              <section className="settingsCard settingsSyncCard">
-                <h2>User Sync</h2>
-
-                <p>
-                  Manually sync users from Active Directory into the local
-                  Users_From_LDAP table. The sync uses the User Sync Base DN when
-                  provided.
-                </p>
-
-                <div className="settingsSyncBasePreview">
-                  <span>Searching:</span>
-                  <strong>
-                    {form.LDAP_USER_SYNC_BASE_DN?.trim() ||
-                      form.LDAP_BASE_DN?.trim() ||
-                      "Not configured"}
-                  </strong>
-                </div>
-
-                <div className="settingsSyncButtons">
-                  <button
-                    type="button"
-                    className="syncUsersButton"
-                    onClick={handleSyncLDAPUsers}
-                    disabled={syncingUsers}
-                  >
-                    {syncingUsers ? "Syncing Users..." : "Sync Users From LDAP"}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="ViewLDAPUsersButton"
-                    onClick={openLDAPUsersModal}
-                  >
-                    View Users
-                  </button>
-                </div>
-
-                {syncError && (
-                  <div className="settingsSyncError">
-                    {syncError}
-                  </div>
-                )}
-
-                {syncResult && (
-                  <div className="settingsSyncResult">
-                    <div>
-                      <span>LDAP Users Found</span>
-                      <strong>{syncResult.totalFromLDAP}</strong>
-                    </div>
-
-                    <div>
-                      <span>Created</span>
-                      <strong>{syncResult.created}</strong>
-                    </div>
-
-                    <div>
-                      <span>Updated</span>
-                      <strong>{syncResult.updated}</strong>
-                    </div>
-
-                    <div>
-                      <span>Disabled</span>
-                      <strong>{syncResult.disabled}</strong>
-                    </div>
-
-                    <div>
-                      <span>Skipped</span>
-                      <strong>{syncResult.skipped}</strong>
-                    </div>
-
-                    <div>
-                      <span>Errors</span>
-                      <strong>{syncResult.errors?.length || 0}</strong>
-                    </div>
-                  </div>
-                )}
-
-                {syncResult?.errors?.length > 0 && (
-                  <div className="settingsSyncErrorsList">
-                    {syncResult.errors.map((err, index) => (
-                      <div key={`${err.username}-${index}`}>
-                        <strong>{err.username}</strong>
-                        <span>{err.error}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-            </>
-          ) : (
-            null
-          )}
-        </div>
-        <div>
-          {!isSiteAdmin() &&  !user && (
-            <div className="settingsNoAccess">
-              You do not have permission to manage administrator settings.
-            </div>
-          )}
-        </div>
-          
-        {isSiteAdmin() && (
+        {canEditSettings && (
           <div className="settingsActions">
             {!isEditing ? (
               <button type="button" onClick={handleEdit}>
@@ -705,11 +630,11 @@ function Settings() {
               </button>
             ) : (
               <>
-                <button id="saveButton" type="button" onClick={handleSave}>
-                  Save Settings
+                <button id="saveButton" type="button" onClick={handleSave} disabled={settingsSaving}>
+                  {settingsSaving ? "Saving..." : "Save Settings"}
                 </button>
 
-                <button id="cancelButton" type="button" onClick={handleCancel}>
+                <button id="cancelButton" type="button" onClick={handleCancel} disabled={settingsSaving}>
                   Cancel
                 </button>
               </>
@@ -717,176 +642,299 @@ function Settings() {
             
           </div>
         )}
+        </div>
+        {authActionError && <div className="settingsSyncError" role="alert">{authActionError}</div>}
+        <div className="settingsContent">
+          {canEditSettings ? (
+            <>
+              <PermissionMappings isEditing={isEditing} />
 
-        {usersModalOpen && (
-          <div className="ldapUsersListDiv">
-            <div className="ldapUsersListWrapper">
-              <div className="ldapUsersHeader">
-                <div>
-                  <h2>Users from LDAP</h2>
-                  <p>{users.length} users loaded</p>
-                </div>
+<section className="settingsCard">
+    <h2>Local Administrator</h2>
+<div className="providerControls">
+    <span className="providerState">{providerEnabled("LOCAL") ? "Enabled" : "Disabled"}</span>
+    <button type="button" disabled={!isEditing || settingsSaving}
+      onClick={() => setProviderEnabled("LOCAL", !providerEnabled("LOCAL"))}>
+      {providerEnabled("LOCAL") ? "Disable" : "Enable"}
+    </button>
+  </div>
 
-                <button type="button" onClick={closeLDAPUsersModal}>
-                  ×
-                </button>
-              </div>
+    <p className="settingsFieldHint">
+        Configure the single local administrator account.
+        This account authenticates independently of
+        Active Directory and AD FS.
+    </p>
 
-              <div className="ldapUsersToolbar">
-                <input
-                  value={userSearch}
-                  onChange={event => setUserSearch(event.target.value)}
-                  placeholder="Search users..."
-                />
-              </div>
+    {localAdminLoading && (
+        <p>Loading administrator status...</p>
+    )}
 
-              {usersError && (
-                <div className="settingsSyncError">
-                  {usersError}
-                </div>
-              )}
-
-              <div className="ldapUsersModalGrid">
-                <div className="ldapUsersListPanel">
-                  {usersLoading ? (
-                    <div className="ldapUsersEmpty">Loading users...</div>
-                  ) : filteredUsers.length === 0 ? (
-                    <div className="ldapUsersEmpty">No users found.</div>
-                  ) : (
-                    <ul className="ldapList">
-                      {filteredUsers.map(item => (
-                        <li key={item.Id}>
-                          <button
-                            type="button"
-                            className={
-                              selectedLDAPUser?.Id === item.Id
-                                ? "ldapUserItem active"
-                                : "ldapUserItem"
-                            }
-                            onClick={() => selectLDAPUser(item)}
-                          >
-                            <strong>{item.DISPLAY_NAME || item.AD_USERNAME}</strong>
-                            <span>{item.AD_USERNAME}</span>
-                            <small>{item.EMAIL || "No email"}</small>
-                            {!item.IS_ENABLED && (
-                              <em>Disabled</em>
-                            )}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-
-                <div className="ldapUserDetailsPanel">
-                  {!selectedLDAPUser ? (
-                    <div className="ldapUsersEmpty">
-                      Click a user to view details and associated inventory.
-                    </div>
-                  ) : selectedUserLoading ? (
-                    <div className="ldapUsersEmpty">
-                      Loading user details...
-                    </div>
-                  ) : (
-                    <>
-                      <div className="ldapUserProfile">
-                        <h3>
-                          {selectedLDAPUser.DISPLAY_NAME ||
-                            selectedLDAPUser.AD_USERNAME}
-                        </h3>
-
-                        <p>{selectedLDAPUser.EMAIL || "No email"}</p>
-
-                        <div className="ldapUserMetaGrid">
-                          <div>
-                            <span>Username</span>
-                            <strong>{selectedLDAPUser.AD_USERNAME}</strong>
-                          </div>
-
-                          <div>
-                            <span>Status</span>
-                            <strong>
-                              {selectedLDAPUser.IS_ENABLED ? "Enabled" : "Disabled"}
-                            </strong>
-                          </div>
-
-                          <div>
-                            <span>First Name</span>
-                            <strong>{selectedLDAPUser.GIVEN_NAME || "N/A"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Last Name</span>
-                            <strong>{selectedLDAPUser.SURNAME || "N/A"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Department</span>
-                            <strong>{selectedLDAPUser.DEPARTMENT || "N/A"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Title</span>
-                            <strong>{selectedLDAPUser.TITLE || "N/A"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Employee ID</span>
-                            <strong>{selectedLDAPUser.EMPLOYEE_ID || "N/A"}</strong>
-                          </div>
-
-                          <div>
-                            <span>Last Login</span>
-                            <strong>{formatDate(selectedLDAPUser.LAST_LOGIN)}</strong>
-                          </div>
-
-                          <div>
-                            <span>Last AD Sync</span>
-                            <strong>{formatDate(selectedLDAPUser.LAST_AD_SYNC)}</strong>
-                          </div>
-
-                          <div>
-                            <span>Created</span>
-                            <strong>{formatDate(selectedLDAPUser.CREATED_AT)}</strong>
-                          </div>
-                        </div>
-
-                        <div className="ldapUserDnBlock">
-                          <span>Distinguished Name</span>
-                          <strong>{selectedLDAPUser.DISTINGUISHED_NAME || "N/A"}</strong>
-                        </div>
-
-                        <div className="ldapUserDnBlock">
-                          <span>Manager DN</span>
-                          <strong>{selectedLDAPUser.MANAGER_DN || "N/A"}</strong>
-                        </div>
-                      </div>
-
-                      <div className="ldapAssociatedSection">
-                        <h3>Roles</h3>
-
-                        <div className="ldapRoleList">
-                          {parseRoles(selectedLDAPUser.USER_ROLES).length === 0 ? (
-                            <span>No roles stored.</span>
-                          ) : (
-                            parseRoles(selectedLDAPUser.USER_ROLES).map((role, index) => (
-                              <span key={`${role}-${index}`}>
-                                {role}
-                              </span>
-                            ))
-                          )}
-                        </div>
-                      </div>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
+    {!localAdminLoading && !localAdminError && (localAdminStatus?.isConfigured ? (
+        <>
+          <div className="settingsField">
+            <label>Status</label>
+            <p>Local Administrator account configured.</p>
           </div>
-        )}
+          <div className="settingsField">
+            <label htmlFor="local-current-pass">Current Password</label>
+            <input id="local-current-pass" type="password" autoComplete="current-password"
+              value={currentLocalPassword} onChange={e => setCurrentLocalPassword(e.target.value)} />
+          </div>
+          <div className="settingsField">
+            <label htmlFor="local-new-pass">New Password</label>
+            <input id="local-new-pass" type="password" autoComplete="new-password"
+              value={newLocalPassword} onChange={e => setNewLocalPassword(e.target.value)} />
+          </div>
+          <div className="settingsField">
+            <label htmlFor="local-confirm-pass">Confirm New Password</label>
+            <input id="local-confirm-pass" type="password" autoComplete="new-password"
+              value={confirmNewLocalPassword} onChange={e => setConfirmNewLocalPassword(e.target.value)} />
+          </div>
+          <div className="settingsSyncButtons">
+            <button type="button" onClick={testLocalAdministratorPassword} disabled={!isEditing || localAdminSaving}>
+              Test Password
+            </button>
+            <button type="button" onClick={changeLocalAdministratorPassword} disabled={!isEditing || localAdminSaving}>
+              {localAdminSaving ? "Updating..." : "Save New Password"}
+            </button>
+          </div>
+        </>
+    ) : (
+        <>
+            <div className="settingsField">
+                <label>Administrator Username</label>
+                <input
+                    type="text"
+                    autoComplete="off"
+                    value={localAdminUsername}
+                    onChange={event =>
+                        setLocalAdminUsername(event.target.value)
+                    }
+                    disabled={!isEditing || localAdminSaving}
+                />
+            </div>
+
+            <div className="settingsField">
+                <label>Administrator Password</label>
+                <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={localAdminPassword}
+                    onChange={event =>
+                        setLocalAdminPassword(event.target.value)
+                    }
+                    disabled={!isEditing || localAdminSaving}
+                />
+            </div>
+
+            <div className="settingsField">
+                <label>Confirm Password</label>
+                <input
+                    type="password"
+                    autoComplete="new-password"
+                    value={localAdminConfirmPassword}
+                    onChange={event =>
+                        setLocalAdminConfirmPassword(event.target.value)
+                    }
+                    disabled={!isEditing || localAdminSaving}
+                />
+            </div>
+
+            <button
+                type="button"
+                className="syncUsersButton"
+                onClick={initializeLocalAdmin}
+                disabled={
+                    !isEditing || localAdminSaving ||
+                    localAdminStatus === null || localAdminLoading || Boolean(localAdminError)
+                }
+            >
+                {localAdminSaving
+                    ? "Initializing..."
+                    : "Initialize Local Administrator"}
+            </button>
+        </>
+    ))}
+
+    {localAdminMessage && (
+        <div className="settingsSyncResult">
+            {localAdminMessage}
+        </div>
+    )}
+
+    {localAdminError && (
+        <div className="settingsSyncError">
+            {localAdminError}
+        </div>
+    )}
+</section>
+
+
+              <section className="settingsCard">
+                <h2>Active Directory</h2>
+<div className="providerControls">
+    <span className="providerState">{providerEnabled("AD") ? "Enabled" : "Disabled"}</span>
+    <button type="button" disabled={!isEditing || settingsSaving}
+      onClick={() => setProviderEnabled("AD", !providerEnabled("AD"))}>
+      {providerEnabled("AD") ? "Disable" : "Enable"}
+    </button>
+  </div>
+                <p className="settingsFieldHint">
+                  Configure Active Directory sign-in using the saved LDAPS connection.
+                </p>
+
+                {adLoading ? (
+                  <p>Loading authentication configuration...</p>
+                ) : (
+                  <>
+                    {[
+                      ["LDAP_URL", "LDAPS Server URL"],
+                      ["LDAP_DOMAIN", "Domain Name"],
+                      ["LDAP_BASE_DN", "Base DN"],
+                      ["LDAP_BIND_DN", "Bind DN"]
+                    ].map(([name, label]) => (
+                      <div className="settingsField" key={name}>
+                        <label htmlFor={`new-ad-${name}`}>{label}</label>
+                        <input
+                          id={`new-ad-${name}`}
+                          type="text"
+                          name={name}
+                          value={adConfig[name]}
+                          onChange={handleADChange}
+                          disabled={!isEditing || adSaving || adTesting}
+                        />
+                      </div>
+                    ))}
+
+                    <div className="settingsField">
+                      <label htmlFor="new-ad-bind-password">LDAP Bind Password</label>
+                      <input
+                        id="new-ad-bind-password"
+                        type="password"
+                        name="LDAP_BIND_PASSWORD"
+                        value={adConfig.LDAP_BIND_PASSWORD}
+                        onChange={handleADChange}
+                        autoComplete="new-password"
+                        placeholder={adPasswordSet
+                          ? "Password saved — leave blank to keep existing password"
+                          : "Enter LDAP bind password"}
+                        disabled={!isEditing || adSaving || adTesting}
+                      />
+                    </div>
+
+                    <div className="settingsSyncButtons">
+                      <button
+                        type="button"
+                        onClick={saveADConfiguration}
+                        disabled={!isEditing || adSaving || adTesting}
+                      >
+                        {adSaving ? "Saving..." : "Save"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={testADConfiguration}
+                        disabled={!isEditing || adSaving || adTesting || adLoading}
+                      >
+                        {adTesting ? "Testing..." : "Test Connection"}
+                      </button>
+                    </div>
+                    {adDirty && (
+                      <p className="settingsFieldHint">You have unsaved changes. Test Connection will test these values without saving them.</p>
+                    )}
+                  </>
+                )}
+
+                {adMessage && <div className="settingsSyncResult">{adMessage}</div>}
+                {adError && <div className="settingsSyncError">{adError}</div>}
+              </section>
+
+              <section className="settingsCard">
+                <h2>AD FS</h2>
+<div className="providerControls">
+    <span className="providerState">{providerEnabled("ADFS") ? "Enabled" : "Disabled"}</span>
+    <button type="button" disabled={!isEditing || settingsSaving}
+      onClick={() => setProviderEnabled("ADFS", !providerEnabled("ADFS"))}>
+      {providerEnabled("ADFS") ? "Disable" : "Enable"}
+    </button>
+  </div>
+                <p className="settingsFieldHint">
+                  Configure AD FS OIDC sign-in.
+                </p>
+                {adfsLoading ? <p>Loading AD FS configuration...</p> : (
+                  <>
+                    {[
+                      ["ADFS_ISSUER", "Issuer URL"],
+                      ["ADFS_CLIENT_ID", "Client ID"],
+                      ["ADFS_REDIRECT_URI", "Redirect URI"],
+                      ["ADFS_POST_LOGOUT_REDIRECT_URI", "Post-Logout Redirect URI"]
+                    ].map(([name, label]) => (
+                      <div className="settingsField" key={name}>
+                        <label htmlFor={`new-adfs-${name}`}>{label}</label>
+                        <input id={`new-adfs-${name}`} type="text" name={name}
+                          value={adfsConfig[name]} onChange={handleADFSChange}
+                          disabled={!isEditing || adfsSaving || adfsTesting} />
+                      </div>
+                    ))}
+                    <div className="settingsField">
+                      <label htmlFor="new-adfs-client-secret">Client Secret</label>
+                      <input id="new-adfs-client-secret" type="password"
+                        name="ADFS_CLIENT_SECRET" value={adfsConfig.ADFS_CLIENT_SECRET}
+                        onChange={handleADFSChange} autoComplete="new-password"
+                        placeholder={adfsSecretSet
+                          ? "Secret saved — leave blank to keep existing secret"
+                          : "Enter client secret"}
+                        disabled={!isEditing || adfsSaving || adfsTesting} />
+                    </div>
+                    <div className="settingsSyncButtons">
+                      <button type="button" onClick={saveADFSConfiguration}
+                        disabled={!isEditing || adfsSaving || adfsTesting}>
+                        {adfsSaving ? "Saving..." : "Save"}
+                      </button>
+                      <button type="button" onClick={testADFSConfiguration}
+                        disabled={!isEditing || adfsSaving || adfsTesting}>
+                        {adfsTesting ? "Testing..." : "Test Connection"}
+                      </button>
+                    </div>
+                    <div className="providerFailover">
+                      <label>
+                        <input type="checkbox" checked={draftFailover ?? Boolean(authPolicy?.FailoverEnabled)}
+                          disabled={!isEditing || settingsSaving || !providerEnabled("ADFS") || !providerEnabled("AD")}
+                          onChange={e => setFailover(e.target.checked)} />
+                        Enable automatic failover to Active Directory if AD FS is unavailable
+                      </label>
+                      <p className="settingsFieldHint">Failed credentials or MFA do not trigger failover.</p>
+                    </div>
+                    {adfsDirty && <p className="settingsFieldHint">
+                      Unsaved changes. Test Connection tests the current form without saving.
+                    </p>}
+                    <p className="settingsFieldHint">
+                      Discovery testing does not verify the client secret or MFA sign-in.
+                    </p>
+                  </>
+                )}
+                {adfsMessage && <div className="settingsSyncResult">{adfsMessage}</div>}
+                {adfsError && <div className="settingsSyncError">{adfsError}</div>}
+                {authActionMessage && <p className="providerActionMessage" role="status">{authActionMessage}</p>}
+                {authActionError && <div className="settingsSyncError" role="alert">{authActionError}</div>}
+              </section>
+
+            
+
+            </>
+          ) : (
+            null
+          )}
+        </div>
+          
+
       </div>
       <label className="versionLabel">Version: 1.0.0</label>
     </div>
+    ):(
+      <p>You do not have access to this page.</p>
+    )}
+    </>
+    
   );
 }
 

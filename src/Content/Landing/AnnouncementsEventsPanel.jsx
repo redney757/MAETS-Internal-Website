@@ -4,9 +4,9 @@ import { useAuth } from "../../../Context/Context.jsx";
 
 function AnnouncementsEventsPanel() {
   const today = useMemo(() => new Date(), []);
-  const { user, isSiteAdmin } = useAuth();
+  const { user, hasPermission } = useAuth();
 
-  const canAdmin = Boolean(user && isSiteAdmin());
+  const canAdmin = Boolean(user && hasPermission("int.dashboard.edit"));
 
   const [currentMonth, setCurrentMonth] = useState(today.getMonth());
   const [currentYear, setCurrentYear] = useState(today.getFullYear());

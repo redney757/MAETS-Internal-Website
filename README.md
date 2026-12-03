@@ -103,158 +103,6 @@ END CATCH
 ## fullchain.pem - /etc/ssl/intweb/fullchain.pem
     - Full chain SSL certificate for the intweb domain, including the server certificate and any intermediate certificates, used to establish a secure connection between the web server and clients
 
-## ............................................JS Descriptions...........................................##
-
-### Backend Server Setup
-## App.js - //MainProjectFolder/Backend/App.js
-    - file contains the main Express application setup, including middleware configuration, route definitions, and server initialization for handling incoming requests and serving responses.
-## server.js - //MainProjectFolder/Backend/server.js
-    - file contains the server configuration and initialization code, setting up the Express server to listen for incoming requests and handle routing for the web application API requests.
-
-### Backend Routes
-## Auth.js - //MainProjectFolder/Backend/Routes/Auth.js
-    - file contains route defenitions and handlers including but not limited to user authentication, login, and logout functionality, ensuring secure access to the web application.
-## Landing.js - //MainProjectFolder/Backend/Routes/Landing.js
-    - file contains route defenitions and handlers for the landing page functionality, serving as the initial page that users are presented with upon accessing the web application.
-## DMS.js - //MainProjectFolder/Backend/Routes/DMS.js
-    - file contains route defenitions and handlers for document management system (DMS) functionality, allowing users to upload, organize, and access documents within the web application.
-## FAQ.js - //MainProjectFolder/Backend/Routes/FAQ.js
-    - file contains route defenitions and handlers for frequently asked questions (FAQ) functionality, providing users with a resource to find answers to common inquiries or issues related and non-related to the web application.
-## Logout.js - //MainProjectFolder/Backend/Routes/Logout.js
-    - file contains route defenitions and handlers for user logout functionality, allowing users to securely log out of the web application and terminate their session.
-## Messages.js - //MainProjectFolder/Backend/Routes/Messages.js
-    - file contains route defenitions and handlers for messaging functionality, enabling users to send, receive, and manage messages within the web application.
-## PBX.js - //MainProjectFolder/Backend/Routes/PBX.js
-    - file contains route defenitions and handlers for PBX (Private Branch Exchange) functionality, allowing users to view their colleagues' phone numbers and extensions, facilitating internal communication within the organization.
-## Settings.js - //MainProjectFolder/Backend/Routes/Settings.js
-    - file contains route defenitions and handlers for application settings functionality, allowing administrative users to configure the web application according to preferences or requirements.
-## WarehouseOperations.js - //MainProjectFolder/Backend/Routes/WarehouseOperations.js
-    - file contains route defenitions and handlers for warehouse operations functionality, allowing users to view and manage project materials, ensure accurate inventory, and facilitate efficient warehouse operations within the web application.
-## WarehouseProjectMaterials.js - //MainProjectFolder/Backend/Routes/WarehouseProjectMaterials.js
-    - file contains route defenitions and handlers for warehouse project materials functionality, allowing users to view and manage the materials associated with specific projects, ensuring accurate inventory tracking and facilitating efficient project management within the web application. 
-    
-    NOTE: this will soon replace WarehouseOperations.js as the main route for warehouse operations and project management.
-
-### Backend Middleware & Authentication
-## adfs.js - //MainProjectFolder/Backend/Auth/adfs.js
-    - file contains middleware functions for handling ADFS (Active Directory Federation Services) authentication, allowing users to log in to the web application using their RSA token and providing a secure authentication mechanism.
-
-## AuthVerify.js - //MainProjectFolder/Backend/AuthVerify.js
-    - file contains middleware functions for verifying a users session, ensuring that only authenticated users can access certain routes or perform specific actions within the web application.
-
-## ldapSync.js - //MainProjectFolder/Backend/API/ldapSync.js
-    - file contains functions for synchronizing user data between the web application and the LDAP (Lightweight Directory Access Protocol) directory, ensuring that user information is up-to-date and consistent across both systems.
-## login.js - //MainProjectFolder/Backend/API/login.js
-    - file contains functions for handling user login functionality, including authentication and session management, allowing users to securely log in to the web application using their RSA token.
-
-### Backend Database
-## Client.js - //MainProjectfolder/Backend/Database/Client.js
-    - file contains the database client configuration and connection setup, allowing the web application to interact with the database for data storage and retrieval using the standard CRUD Methods.
-
-### Backend Utilities
-## Crypto.js - //MainProjectFolder/Backend/Utils/Crypto.js
-    - file contains functions for handling cryptographic operations, such as encryption and decryption, to ensure secure data transmission and storage within the web application.
-
-### Backend WebSocket
-## messagesSocket.js - //MainProjectFolder/Backend/Socket/messagesSocket.js
-    - file contains functions for managing WebSocket connections related to messaging functionality, enabling real-time communication between users within the web application.
-
-### Backend Scripts
-## importOpenKM.js - //MainProjectFolder/Backend/Scripts/importOpenKM.js
-    - file contains a script for importing documents from the OpenKM document management system into the web application, facilitating the migration of existing documents and resources. For more information on how to use this script, please refer to the "Procedures" section of the README.md file.
-### Database Queries
-## DMS.js - //MainProjectFolder/Backend/Database/Queries/DMS.js
-    - file contains functions for interacting with the document management system (DMS) database, allowing the web application to perform CRUD operations on documents and related data.
-## FAQ.js - //MainProjectFolder/Backend/Database/Queries/FAQ.js
-    - file contains functions for interacting with the frequently asked questions (FAQ) database, allowing the web application to perform CRUD operations on FAQ entries and related data.
-## LANDING_QUICKACCESS.js - //MainProjectFolder/Backend/Database/Queries/LANDING_QUICKACCESS.js
-    - file contains functions for interacting with the landing page quick access database, allowing the web application to perform CRUD operations on quick access entries and related data.
-## LandingAnnouncements.js - //MainProjectFolder/Backend/Database/Queries/LandingAnnouncements.js
-    - file contains functions for interacting with the landing page announcements database, allowing the web application to perform CRUD operations on announcements and related data.
-## LandingPayrollHolidays.js - //MainProjectFolder/Backend/Database/Queries/LandingPayrollHolidays.js
-    - file contains functions for interacting with the landing page payroll and holidays database, allowing the web application to perform CRUD operations on payroll and holiday entries and related data.
-## LDAP.js - //MainProjectFolder/Backend/Database/Queries/LDAP.js
-    - file contains functions for interacting with the LDAP (Lightweight Directory Access Protocol) database, allowing the web application to perform CRUD operations on user and group entries and related data. Currently, only the "Read" functionality is implemented, allowing the web application to retrieve user and group information from the LDAP database.
-## Messages.js - //MainProjectFolder/Backend/Database/Queries/Messages.js
-    - file contains functions for interacting with the messaging database, allowing the web application to perform CRUD operations on messages and related data.
-## ServiceStatus.js - //MainProjectFolder/Backend/Database/Queries/ServiceStatus.js
-    - file contains functions for interacting with the service status database, allowing the web application to perform CRUD operations on service status entries and related data.
-## WarehouseOperations.js - //MainProjectFolder/Backend/Database/Queries/WarehouseOperations.js
-    - file contains functions for interacting with the warehouse operations database, allowing the web application to perform CRUD operations on warehouse project materials and related data.
-## WarehouseProjectMaterials.js - //MainProjectFolder/Backend/Database/Queries/WarehouseProjectMaterials.js
-    - file contains functions for interacting with the warehouse project materials database, allowing the web application to perform CRUD operations on warehouse project materials and related data. This file is expected to replace WarehouseOperations.js as the main database query file for warehouse operations and project management.
-### Frontend API
-## api.js - //MainProjectFolder/src/API/api.js
-    - file contains functions for making API requests to the backend server, handling data retrieval and submission for various components within the web application.
-## socket.js - //MainProjectFolder/src/API/socket.js
-    - file contains functions for establishing and managing WebSocket connections, enabling real-time communication between the client and server for features like messaging and notifications.
-
-### Frontend Assets
-## icons.js  - //MainProjectFolder/src/assets/icons.js
-    - file contains a collection of icon components from the fontawesome library, providing a useful visual represention of various actions, statuses, or features within the web application.
-
-
-
-
-
-
-    
-## ...........................................JSX Descriptions..............................##
-
-NOTE: Each of the following compoenents  contain a matching .css file for styling purposes. The following descriptions are based on the current state of the components and may be subject to change as the project evolves. You may find these files in the //MainProjectFolder/src/Content/Design directory. 
-## Account.jsx - //MainProjectFolder/src/Content/Account.jsx
-    - component handles the display and while not currently implemented, management of user account information, allowing users to view and potentially update their personal details.
-## App.jsx - //MainProjectFolder/src/Defaults/App.jsx
-    - component serves as the main entry point for the web application, handling routing and navigation between different pages or components within the application.
-## Context.jsx - //MainProjectFolder/src/Context/Context.jsx
-    - component is a custom hook for accessing authentication-related data and functions or settings, enabling component continuity and state management related to user authentication or settings.
-## Directory.jsx - //MainProjectFolder/src/Content/Directory.jsx
-    - component handles the display of employee contact information, allowing users to search and view said information in a structured manner.
-## DocumentManagement.jsx - //MainProjectFolder/src/Content/DocumentManagement.jsx
-    - component handles the display and management of documents within the web application, allowing users to upload, organize, and access important files or resources in a centralized manner. This component was created as a possible solution to replace the current document management system OpenKM.
-## FrequentlyAsked.jsx - //MainProjectFolder/src/Content/FrequentlyAsked.jsx
-    - component handles the display of frequently asked questions, providing users with a resource to find answers to common inquiries or issues related and non-related to the web application.
-## Landing.jsx - //MainProjectFolder/src/Content/Landing/Landing.jsx
-    - component serves as the initial page that users are presented with upon accessing the web application. This component is comprised of multiple sub-components that collectively create a dashboard-like experience, providing users with an overview of key information and funcitonality within the application.
-###### Landing sub-components:
-    - AnnouncementsEventsPanel.jsx - component handles the display of announcements and events, providing users with up-to-date information on important updates, alerts, or upcoming events within the web application.
-    - LandingData.js - component provides data for the Landing ResourceListPanel.jsx component, which displays a list of resources the users can access and will direct thm to the appropriate web page currently hosted on MAETSFAS02
-    - ParollHolidaysPanel.jsx - component handles the display of payroll and holiday information, providing users with with the ability to add, edit, and view relevant details on payroll schedules, holidays.
-    - QuickAccessModal.jsx - component handles the display of a modal window that allows users to add resources to the quick access panel.
-    - QuickAccessPanel.jsx - component handles the display of resources added by the user, allowing users to quickly access and navigate to frequently used web pages or resources within the web application.
-    - ResourceListPanel.jsx - component presents a list of resources imported from the LandingData.js component, allowing users to access and navigate to the appropriate web pages or resources hosted on MAETSFAS02.
-    - ResourceImage.jsx - component handles the display of images of resources added by the user in the quick access panel, providing a visual representation of the resources and enhancing the user experience within the web application.
-## LoggedOut.jsx - //MainProjectFolder/src/Content/LoggedOut.jsx
-    - component handles the logged out state of the application, providing users with a clear indication that they have successfully logged out and redirecting them to the appropriate page.
-## Login.jsx - //MainProjectFolder/src/Content/Login.jsx
-    - component handles the redirection of users to ADFS for authentication, allowing users to login to the web application using their RSA token, providing a secure and streamlined authentication process.
-## main.jsx - //MainProjectFolder/src/Defaults/main.jsx
-    - component creates the root of the React application, initializing the rendering process and mounting the main App component to the DOM.
-## MainLayout.jsx - //MainProjectFolder/src/Layout/MainLayout.jsx
-    - component is used as the consistent layout for the application, providing a common structure and styling across different pages.
-## MessagesBadge.jsx - //MainProjectFolder/src/Content/MessagesBadge.jsx
-    - component handles the display of a badge or indicator for new messages, providing users with a visual cue that they have unread messages or notifications within the web application.
-## Messaging.jsx - //MainProjectFolder/src/Content/Messaging.jsx
-    - component handles the display and management of messaging functionality within the web application, allowing users to send, receive, and manage messages in a centralized manner.
-## MessagesDesktopNotifications.jsx - //MainProjectFolder/src/Content/MessagesDesktopNotifications.jsx
-    - component handles the display of desktop notifications for new messages, providing users with real-time alerts and updates on incoming messages even when they are not actively using the web application.
-## NotificationPermissionNudge.jsx - //MainProjectFolder/src/Content/NotificationPermissionNudge.jsx
-    - component handles the display of a nudge or prompt for users to enable notification permissions, encouraging them to allow desktop notifications for new messages and enhancing their overall experience within the web application. This feature currently only supports notifications for new messages from the Messaging.jsx component.
-## Settings.jsx - //MainProjectFolder/src/Content/Settings.jsx
-    - component handles the display and management of application settings allowing administrative users to configure the web application according to preferences or requirements. Also allowing users to customize their experience within the applicaiton.
-## SitePresence.jsx - //MainProjectFolder/src/Content/SitePresence.jsx
-    - component handles the display of site presence information, providing users with real-time updates on the availability and status of other users using the web application, helping them understand who is currently online or offline and facilitating collaboration and communication within the application.
-## StatusPage.jsx - //MainProjectFolder/src/Content/StatusPage.jsx
-    - component handles the display of the current status of multiple services from other servers, providing users with up-to-date information on the availability and performance of these services, helping them understand any potential issues or disruptions that may be affecting their application experience.
-## WarehouseCycleCounts.jsx - //MainProjectFolder/src/Content/External/WarehouseCycleCounts.jsx
-    - component handles the display and management of warehouse cycle counts, allowing users to perform regular inventory checks, track discrepancies, and maintain accurate stock levels within the web application.
-## WarehouseOperations.jsx - //MainProjectFolder/src/Content/External/WarehouseOperations.jsx
-    - component handles the display and management of warehouse project inventory, allowing users to view and manage project materials, ensure accurate inventory, and facilitate efficient warehouse operations within the web application. 
-## WarehouseProjectDetail.jsx - //MainProjectFolder/src/Content/External/WarehouseProjectDetail.jsx
-    - component handles the display and management of warehouse project details, allowing users to view and manage specific project information, track progress, and ensure accurate documentation within the web application.
-## WarehouseProjectMaterials.jsx - //MainProjectFolder/src/Content/External/WarehouseProjectMaterials.jsx
-    - component handles the display and management of warehouse project materials, allowing users to view and manage the materials associated with specific projects, ensuring accurate inventory tracking and facilitating efficient project management within the web application.
-
 
 
 ## ............................................References...........................................##
@@ -262,49 +110,236 @@ NOTE: Each of the following compoenents  contain a matching .css file for stylin
 ## ...........................................Procedures...........................................##
 
 ### Importing Documents from OpenKM
+
+**NOTE:** If you have previously imported documents into MAETS DMS and want to replace them, skip to the **SKIP HERE — Reimporting Documents** section.
+
 To import documents from the OpenKM document management system into the web application, follow these steps:
-1. Ensure that you have the necessary access and permissions to the OpenKM system and the web application.
-2. Export Files from OpenKM:
-    - Log into https://openkm.maets.net:8080/OpenKM/ as an adminsitrator.
-    - Navigate to the "Administration" tab.
-    - Select "Export" from the available options.
-    - Leave the repository path as is and select the file system path you wish to export the files to.
-    - Ensure Metadata is checked and select "Export" to begin the export process. This may take some time depending on the number of files being exported.
-3. Transfer Exported Files to the Web Application Server:
-    - Once the export process is complete, use a file transfer method such as WinSCP to access the OpenKM server and transfer the exported files to the web application server.
-    - Place both the folders and appropriate file metadata in the following directory: /home/admin/MAETS-DMS/imports/openkm-export
-4. Run the Import Script:
-    - Navigate to the //MainProjectFolder/Backend/Scripts directory in the web application server terminal.
-    - Run the following command to execute the import script: `node importOpenKM.js`
-If you already have files in the /home/admin/MAETS-DMS/imports/openkm-export directory, and have ran the script previously, follow these steps to re-import the files:
-1. Database Cleanup:
-    - Log into the web application servers database using a database management tool or command-line interface.
-    - Ensure that you are using the correct database for the execution of the query below:
-        - `Use INT_WEB_MASTER;`
-        `DELETE FROM DMS_DOCUMENTS;`
-        `DELETE FROM DMS_FOLDERS;`
-        `WHERE FolderID <> 1;`
-2. Backup Existing Files:
-    - navigate to the /home/admin/MAETS-DMS/imports/openkm-export directory
-    - mv storage/documents storage/documents-backup-$(date +%F)
-3. Recreate the storage/documents directory:
-    - mkdir storage/documents
-4. Remove the /home/admin/MAETS-DMS/imports/openkm-export directory and recreate.
-    - rm -rf /home/admin/MAETS-DMS/imports/openkm-export
-    - mkdir /home/admin/MAETS-DMS/imports/openkm-export
-3. Export Files from OpenKM:
-    - Log into https://openkm.maets.net:8080/OpenKM/ as an adminsitrator.
-    - Navigate to the "Administration" tab.
-    - Select "Export" from the available options.
-    - Leave the repository path as is and select the file system path you wish to export the files to.
-    - Ensure Metadata is checked and select "Export" to begin the export process. This may take some time depending on the number of files being exported.
-4. Transfer Exported Files to the Web Application Server:
-    - Once the export process is complete, use a file transfer method such as WinSCP to access the OpenKM server and transfer the exported files to the web application server.
-    - Place both the folders and appropriate file metadata in the following directory: /home/admin/MAETS-DMS/imports/openkm-export
-5. Run the Import Script:
-    - Navigate to the //MainProjectFolder/Backend/Scripts directory in the web application server terminal.
-    - Run the following command to execute the import script: `node importOpenKM.js`
 
+1. **Ensure Required Access:**
+   - Ensure that you have the necessary permissions to access OpenKM, the web application server, and the `INT_WEB_V2` database.
 
+2. **Export Files from OpenKM:**
+   - Log into https://openkm.maets.net:8080/OpenKM/ as an administrator.
+   - Navigate to the **Administration** tab.
+   - Select **Export** from the available options.
+   - Leave the repository path as is and select the filesystem path where you wish to export the files.
+   - Ensure **Metadata** is checked so the `.okm` metadata files are included.
+   - Select **Export** to begin the process. This may take some time depending on the number of files.
 
+3. **Transfer Exported Files to the Web Application Server:**
+   - Once the export is complete, use WinSCP or another file transfer method to access the OpenKM server.
+   - Transfer the exported folders, documents, and associated `.okm` metadata files to:
 
+   ```text
+   /home/admin/MAETS-DMS/imports/openkm-export
+   ```
+
+   - Preserve the exported folder structure and metadata filenames.
+
+4. **Run the Import Script:**
+   - Open the web application server terminal.
+   - Navigate to the main project directory:
+
+   ```bash
+   cd /home/admin/InternalWeb/MAETS-Internal-Website
+   ```
+
+   - Run the import script:
+
+   ```bash
+   node Backend/Scripts/importOpenKM.js
+   ```
+
+   - The script recursively imports folders and documents into `INT_WEB_V2`, preserving available OpenKM UUIDs and metadata.
+
+5. **Generate MAETS Metadata:**
+   - Run the metadata reconciliation script:
+
+   ```bash
+   node Backend/Scripts/reconcileDMSMetadata.js --apply
+   ```
+
+   - This generates missing `.maets` metadata files for documents and folders and archives available original `.okm` metadata files.
+
+6. **Verify the Import:**
+   - Run:
+
+   ```bash
+   node Backend/Scripts/reconcileDMSMetadata.js
+   ```
+
+   - Confirm the results show:
+
+   ```text
+   missingSidecars: 0
+   failures: 0
+   ```
+
+   - Open MAETS DMS and verify that the imported files and folders are visible and accessible.
+
+---
+
+### ..............................SKIP HERE — Reimporting Documents..............................
+
+If documents have previously been imported into MAETS DMS and you want to replace the entire imported repository with a fresh OpenKM export, follow these steps.
+
+**WARNING:** This process removes all existing DMS documents and non-root folders, including documents uploaded through the web interface. It is intended for a complete replacement, not for updating individual documents.
+
+1. **Database Cleanup:**
+   - Stop DMS operations so no files or folders are being created, moved, or modified during the replacement.
+   - Connect to the web application server's SQL Server database.
+   - Ensure you are using `INT_WEB_V2`.
+   - First identify the root folder:
+
+   ```sql
+   USE INT_WEB_V2;
+
+   SELECT Id, Name, LogicalPath
+   FROM dbo.DMS_Folders
+   WHERE LogicalPath = '/';
+   ```
+
+   - Confirm that there is exactly one active root folder.
+   - After confirming that no additional DMS tables have foreign-key dependencies requiring cleanup, execute:
+
+   ```sql
+   USE INT_WEB_V2;
+
+   SET XACT_ABORT ON;
+   BEGIN TRANSACTION;
+
+   DECLARE @RootId INT;
+
+   IF (
+       SELECT COUNT(*)
+       FROM dbo.DMS_Folders
+       WHERE LogicalPath = '/' AND IsDeleted = 0
+   ) <> 1
+   BEGIN
+       ROLLBACK TRANSACTION;
+       THROW 50001, 'Expected exactly one active DMS root.', 1;
+   END;
+
+   SELECT @RootId = Id
+   FROM dbo.DMS_Folders
+   WHERE LogicalPath = '/' AND IsDeleted = 0;
+
+   DELETE FROM dbo.DMS_Documents;
+
+   DELETE FROM dbo.DMS_Folders
+   WHERE Id <> @RootId;
+
+   COMMIT TRANSACTION;
+   ```
+
+   - This clears all DMS document records and all folders except the active root folder. It also includes previously soft-deleted records.
+   - Do not assume the root folder always has `Id = 1`.
+
+2. **Remove Existing DMS Storage:**
+   - Navigate to the DMS directory:
+
+   ```bash
+   cd /home/admin/MAETS-DMS
+   ```
+
+   - For a complete replacement, remove the contents of the following directories after confirming the paths are correct:
+
+   ```text
+   storage/documents/
+   storage/metadata/
+   storage/versions/
+   provenance/openkm/
+   ```
+
+   - Keep the directories themselves.
+   - `storage/documents` contains the physical DMS document files and folder structure.
+   - `storage/metadata` contains native `.maets` metadata.
+   - `storage/versions` contains retained document versions, where available.
+   - `provenance/openkm` contains preserved original `.okm` metadata.
+
+   **Do not clear these directories unless the database cleanup has completed successfully and you intend to discard the entire existing DMS repository.**
+
+3. **Clear the Previous OpenKM Export:**
+   - Navigate to:
+
+   ```bash
+   cd /home/admin/MAETS-DMS/imports/openkm-export
+   ```
+
+   - Remove the previous exported files and folders, including hidden entries, while keeping the `openkm-export` directory itself.
+   - This directory is only the import source; clearing it does not remove database records or files already imported into DMS.
+
+4. **Export Files from OpenKM:**
+   - Log into https://openkm.maets.net:8080/OpenKM/ as an administrator.
+   - Navigate to the **Administration** tab.
+   - Select **Export**.
+   - Leave the repository path as is and choose the desired filesystem export path.
+   - Ensure **Metadata** is checked.
+   - Select **Export** and allow the process to complete.
+
+5. **Transfer Exported Files to the Web Application Server:**
+   - Use WinSCP or another file transfer method to transfer the newly exported OpenKM files.
+   - Place all exported documents, folders, and associated `.okm` files into:
+
+   ```text
+   /home/admin/MAETS-DMS/imports/openkm-export
+   ```
+
+   - Ensure the directory contains the exported top-level folders directly, without an unintended additional parent folder.
+
+6. **Run the Import Script:**
+   - Navigate to the main project directory:
+
+   ```bash
+   cd /home/admin/InternalWeb/MAETS-Internal-Website
+   ```
+
+   - Run:
+
+   ```bash
+   node Backend/Scripts/importOpenKM.js
+   ```
+
+   - The importer recursively recreates the folder hierarchy, imports documents, and populates the DMS database.
+
+7. **Generate and Archive Metadata:**
+   - Run:
+
+   ```bash
+   node Backend/Scripts/reconcileDMSMetadata.js --apply
+   ```
+
+   - This generates native `.maets` files for the imported documents and folders and preserves the original OpenKM `.okm` metadata files where available.
+   - The DMS root folder is a special exception: it does not have an original `.okm` file and instead uses `__root__.maets`.
+
+8. **Verify the Reimport:**
+   - Run:
+
+   ```bash
+   node Backend/Scripts/reconcileDMSMetadata.js
+   ```
+
+   - Confirm:
+
+   ```text
+   missingSidecars: 0
+   failures: 0
+   ```
+
+   - Verify the records in SQL Server:
+
+   ```sql
+   USE INT_WEB_V2;
+
+   SELECT COUNT(*) AS ActiveFolders
+   FROM dbo.DMS_Folders
+   WHERE IsDeleted = 0;
+
+   SELECT COUNT(*) AS ActiveDocuments
+   FROM dbo.DMS_Documents
+   WHERE IsDeleted = 0;
+   ```
+
+   - Open MAETS DMS and confirm that folders, files, previews, and downloads are functioning correctly.
+
+**Metadata Note:** Every active DMS document and folder requires a native `.maets` file. Original `.okm` files are preserved for imported OpenKM content when available. The root folder has no original `.okm`, which is expected.

@@ -3,18 +3,15 @@ import fs from "fs/promises"; // Use the promise-based fs module for async opera
 import fsSync from "fs"; // Use the synchronous fs module for checking folder existence
 import path from "path"; // Use the path module for handling file and directory paths
 import { randomUUID } from "crypto"; // Use the crypto module to generate unique identifiers for documents and folders
-import dotenv from "dotenv" // Use dotenv to load environment variables from a .env file
+import { getDatabase, sql } from "../Core/Database/connection.js";
+import { archiveOpenKM, syncFolderWithDB, syncDocumentWithDB } from "../Core/DMS/metadata.js";
 
 
 // Set the path to the .env file for loading environment variables
-dotenv.config({
-  path: "/home/admin/InternalWeb/MAETS-Internal-Website/.env"
-});
+
 
 // Declare variables for SQL connection and pool
-let sql;
 let pool;
-let poolConnect;
 // Define constants for the export and storage root directories
 //This is the directory where the OpenKM export should be placed. The script will read from this directory and import the documents and folders into the MAETS DMS system.
 const EXPORT_ROOT = "/home/admin/MAETS-DMS/imports/openkm-export";
@@ -113,7 +110,7 @@ async function readOkmForPath(itemPath) {
  *    c. Return the newly inserted folder record.
  */
 async function ensureRootFolder() {
-  await poolConnect;
+
 
   const existing = await pool.request().query(`
     SELECT TOP 1 *
@@ -123,6 +120,7 @@ async function ensureRootFolder() {
   `);
 
   if (existing.recordset[0]) {
+    await syncFolderWithDB(pool, existing.recordset[0]);
     return existing.recordset[0];
   }
 
@@ -151,6 +149,7 @@ async function ensureRootFolder() {
       );
     `);
 
+  await syncFolderWithDB(pool, inserted.recordset[0]);
   return inserted.recordset[0];
 }
 // Create a function to get a folder record from the database by its logical path. This function takes a logical path as input and queries the database for a folder with that logical path that is not marked as deleted. If found, it returns the folder record; otherwise, it returns null.
@@ -236,7 +235,9 @@ async function createFolderRecord({
       );
     `);
 
-  return result.recordset[0];
+  const created = result.recordset[0];
+  await syncFolderWithDB(pool, created);
+  return created;
 }
 // Create a function to ensure that a folder exists for a given directory path. This function checks if a folder with the corresponding logical path exists in the database. If it does, it ensures that the physical directory exists in storage. If it does not exist, it recursively ensures that the parent folder exists, creates the physical directory, and inserts a new folder record into the database.
 /**
@@ -259,7 +260,7 @@ async function createFolderRecord({
  * 12. Return the newly inserted folder record.
  */
 async function ensureFolderForDirectory(directoryPath) {
-  await poolConnect;
+
 
   const relativePath = path.relative(EXPORT_ROOT, directoryPath);
 
@@ -271,6 +272,8 @@ async function ensureFolderForDirectory(directoryPath) {
   const existing = await getFolderByLogicalPath(logicalPath);
 
   if (existing) {
+    await archiveOpenKM(existing.FolderUuid, `${directoryPath}.okm`);
+    await syncFolderWithDB(pool, existing);
     await fs.mkdir(existing.PhysicalPath, { recursive: true });
     return existing;
   }
@@ -289,7 +292,7 @@ async function ensureFolderForDirectory(directoryPath) {
 
   await fs.mkdir(physicalPath, { recursive: true });
 
-  return await createFolderRecord({
+  const created = await createFolderRecord({
     folderUuid,
     name: folderName,
     parentId: parentFolder.Id,
@@ -298,6 +301,9 @@ async function ensureFolderForDirectory(directoryPath) {
     createdAt,
     createdBy
   });
+  await archiveOpenKM(created.FolderUuid, `${directoryPath}.okm`);
+  await syncFolderWithDB(pool, created);
+  return created;
 }
 // Create a function to check if a document with a given UUID has already been imported into the database. This function queries the DMS_Documents table for a document with the specified UUID and returns true if it exists, or false otherwise.
 /**
@@ -444,6 +450,10 @@ async function importDocument(filePath) {
   const documentUuid = okm?.uuid || randomUUID();
 
   if (await documentAlreadyImported(documentUuid)) {
+    const existing = (await pool.request().input('uuid', sql.UniqueIdentifier, documentUuid)
+      .query('SELECT TOP 1 * FROM dbo.DMS_Documents WHERE DocumentUuid=@uuid')).recordset[0];
+    await archiveOpenKM(documentUuid, `${filePath}.okm`);
+    if (existing) await syncDocumentWithDB(pool, existing);
     console.log(`Skipping already imported document: ${filePath}`);
     return;
   }
@@ -474,6 +484,8 @@ async function importDocument(filePath) {
     createdAt
   });
 
+  await archiveOpenKM(inserted.DocumentUuid, `${filePath}.okm`);
+  await syncDocumentWithDB(pool, inserted);
   console.log(`Imported document ${inserted.Id}: ${folder.LogicalPath}/${originalName}`);
 }
 // Create a function to recursively walk through a directory and import all documents and folders. This function reads the contents of the directory, ensures that the corresponding folder exists, and processes each entry. If the entry is a directory, it recursively walks through it; if it is a file, it imports the document.
@@ -524,11 +536,7 @@ async function walkDirectory(directoryPath) {
  */
 async function main() {
 
-  const db = await import("../Database/Client.js");
-
-  sql = db.sql;
-  pool = db.pool;
-  poolConnect = db.poolConnect;
+  pool = await getDatabase();
   console.log("Starting OpenKM import...");
   console.log("Export root:", EXPORT_ROOT);
   console.log("Storage root:", STORAGE_ROOT);
@@ -539,7 +547,7 @@ async function main() {
 
   await fs.mkdir(STORAGE_ROOT, { recursive: true });
 
-  await poolConnect;
+
 
   await ensureRootFolder();
   await walkDirectory(EXPORT_ROOT);

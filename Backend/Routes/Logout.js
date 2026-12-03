@@ -1,31 +1,20 @@
-import express from "express"
-import dotenv from "dotenv";
-import session from "express-session";
-
-
-
-dotenv.config();
-
-const router = express.Router();
+import express from "express";
+import { getADFSSettings } from "../Auth/adfs.js";
+const router=express.Router();
 export default router;
-
-router.route("").post( (req, res) => {
-  const idToken = req.session.idToken;
-
-  req.session.destroy(() => {
-    res.clearCookie("sid");
-
-    let logoutUrl =
-      `${process.env.ADFS_ISSUER}/oauth2/logout` +
-      `?post_logout_redirect_uri=${encodeURIComponent(process.env.ADFS_POST_LOGOUT_REDIRECT_URI)}`;
-
-    if (idToken) {
-      logoutUrl += `&id_token_hint=${encodeURIComponent(idToken)}`;
-    }
-
-    res.json({
-      message: "Logged out",
-      logoutUrl
+router.post("/",(req,res,next)=>{
+    const provider=req.session?.authProvider;
+    const token=req.session?.idToken;
+    req.session.destroy(async error=>{
+        if(error)return next(error);
+        res.clearCookie("sid",{path:"/",secure:true,httpOnly:true,sameSite:"lax"});
+        if(provider!=="ADFS")return res.json({logoutUrl:"/logged-out"});
+        try{
+            const config=await getADFSSettings();
+            const url=new URL(`${config.ADFS_ISSUER.replace(/\/$/,"")}/oauth2/logout`);
+            url.searchParams.set("post_logout_redirect_uri",config.ADFS_POST_LOGOUT_REDIRECT_URI||"https://intweb.maets.net/logged-out");
+            if(token)url.searchParams.set("id_token_hint",token);
+            res.json({logoutUrl:url.href});
+        }catch(e){res.json({logoutUrl:"/logged-out"});}
     });
-  });
 });

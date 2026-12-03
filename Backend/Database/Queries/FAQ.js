@@ -1,4 +1,4 @@
-import { sql, pool, poolConnect } from "../Client.js";
+import { sql, getDatabase } from "../../Core/Database/connection.js";
 import { FAQQueries } from "./QueryVariables.js";
 
 /**
@@ -32,6 +32,7 @@ async function insertAudit({
   actionType,
   changedBy = "SYSTEM"
 }) {
+  const pool = await getDatabase();
   await pool.request()
     .input("auditType", sql.NVarChar(50), auditType)
     .input("tableName", sql.NVarChar(128), tableName)
@@ -60,12 +61,11 @@ async function insertAudit({
  * RETURN the structured FAQ data
  */
 export async function getFAQs() {
-  await poolConnect;
+  const pool = await getDatabase();
   /**
    * @constant {result} categoriesResult - Result of the query to retrieve FAQ categories
    */
   const categoriesResult = await pool.request().query(FAQQueries.categoriesResult);
-  console.log(typeof(FAQQueries.categoriesResult));
   /**
    * @constant {result} questionsResult - Result of the query to retrieve FAQ questions
    */
@@ -173,7 +173,7 @@ export async function createFAQCategory({
   description = null,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("name", sql.NVarChar(100), name)
@@ -223,7 +223,7 @@ export async function updateFAQCategory({
   sortOrder = 0,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -269,7 +269,7 @@ export async function updateFAQCategory({
  */
 
 export async function deleteFAQCategory(id, changedBy = "SYSTEM") {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -319,7 +319,7 @@ export async function createFAQ({
   answer,
   createdBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("categoryId", sql.Int, categoryId)
@@ -372,7 +372,7 @@ export async function updateFAQ({
   categoryId,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -418,7 +418,7 @@ export async function updateFAQ({
  * RETURN the number of rows affected
  */
 export async function deleteFAQ(id, changedBy = "SYSTEM") {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -471,7 +471,7 @@ export async function createFAQStep({
   stepBody,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("faqId", sql.Int, faqId)
@@ -509,7 +509,7 @@ export async function updateFAQStep({
   stepBody,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -542,7 +542,7 @@ export async function updateFAQStep({
 }
 
 export async function deleteFAQStep(id, changedBy = "SYSTEM") {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -595,7 +595,7 @@ export async function createFAQStepImage({
   caption = null,
   uploadedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("stepId", sql.Int, stepId)
@@ -651,7 +651,7 @@ export async function updateFAQStepImage({
   caption = null,
   changedBy = "SYSTEM"
 }) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -698,7 +698,7 @@ export async function updateFAQStepImage({
  * RETURN the number of rows affected by the delete operation
  */
 export async function deleteFAQStepImage(id, changedBy = "SYSTEM") {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const existingResult = await pool.request()
     .input("id", sql.Int, id)
@@ -736,7 +736,7 @@ export async function deleteFAQStepImage(id, changedBy = "SYSTEM") {
  * RETURN the retrieved image data and MIME type
  */
 export async function getFAQStepImage(id) {
-  await poolConnect;
+  const pool = await getDatabase();
 
   const result = await pool.request()
     .input("id", sql.Int, id)

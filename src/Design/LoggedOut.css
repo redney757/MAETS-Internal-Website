@@ -1,0 +1,209 @@
+.logged-out-page {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 18px;
+  background: #f3f6f4;
+  color: #102018;
+}
+
+.logged-out-card {
+  width: 100%;
+  max-width: 480px;
+  box-sizing: border-box;
+  padding: 34px 36px 30px;
+  background: #fff;
+  border: 1px solid #dae4dd;
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(16, 32, 24, 0.07);
+  text-align: center;
+}
+
+.logged-out-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 24px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid #e6ede8;
+}
+
+.logged-out-logo {
+  display: block;
+  max-width: 188px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.logged-out-status-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #e8f4eb;
+  color: #0d6e39;
+}
+
+.logged-out-card h1 {
+  margin: 0;
+  color: #102b1b;
+  font-size: clamp(23px, 4vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.logged-out-description {
+  margin: 12px auto 22px;
+  max-width: 370px;
+  color: #65746a;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.logged-out-security-note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 13px 14px;
+  border: 1px solid #e0e9e3;
+  border-radius: 9px;
+  background: #f7faf8;
+  color: #4d6254;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.logged-out-security-note svg {
+  flex: 0 0 auto;
+  color: #0d6e39;
+}
+
+.logged-out-return-button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 22px;
+  padding: 11px 16px;
+  border: 1px solid #0d6e39;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #0d6e39;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.logged-out-return-button:hover {
+  background: #09532b;
+  border-color: #09532b;
+}
+
+.logged-out-return-button:focus-visible {
+  outline: 3px solid #78b88f;
+  outline-offset: 3px;
+}
+
+.logged-out-countdown {
+  margin: 20px 0 10px;
+  color: #66776b;
+  font-size: 12px;
+}
+
+.logged-out-countdown strong {
+  color: #0b5b2d;
+}
+
+.logged-out-progress {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e5eee8;
+}
+
+.logged-out-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: #0d6e39;
+  animation: logged-out-countdown 5s linear forwards;
+}
+
+.logged-out-footer {
+  margin: 0;
+  color: #86958a;
+  font-size: 12px;
+}
+
+@keyframes logged-out-countdown {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 520px) {
+  .logged-out-card { padding: 27px 22px 26px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logged-out-progress-bar { animation: none; }
+  .logged-out-return-button { transition: none; }
+}
+
+/* Muted Enterprise finish */
+.logged-out-page {
+  background:
+    radial-gradient(circle at 18% 12%, rgba(103, 144, 124, 0.075), transparent 42%),
+    linear-gradient(155deg, #f5f7f5, #eef2ef);
+}
+
+.logged-out-card {
+  background: linear-gradient(155deg, #ffffff, #f9fbfa);
+  border-color: rgba(82, 117, 96, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 10px 28px rgba(16, 32, 24, 0.07);
+}
+
+.logged-out-brand { border-bottom-color: #e1e9e3; }
+.logged-out-status-icon { background: #e8f0eb; color: #355c49; }
+.logged-out-card h1 { color: #203f2d; }
+.logged-out-security-note { background: #f6f9f7; border-color: #dce5de; }
+.logged-out-security-note svg { color: #557f65; }
+.logged-out-countdown strong { color: #355c49; }
+
+.logged-out-return-button {
+  background: linear-gradient(145deg, #466f58, #345541);
+  border-color: #365c48;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.logged-out-return-button:hover {
+  background: linear-gradient(145deg, #3e644f, #294936);
+  border-color: #294936;
+  box-shadow: 0 3px 10px rgba(16, 32, 24, 0.12);
+}
+
+.logged-out-return-button:focus-visible { outline-color: #89a996; }
+.logged-out-progress { background: #e2ebe5; }
+.logged-out-progress-bar { background: #557f65; }

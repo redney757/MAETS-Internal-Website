@@ -18,6 +18,7 @@ import {
   getFAQStepImage
 } from "../Database/Queries/FAQ.js"; //SEE Backend/Database/Queries/FAQ.js for details
 import multer from "multer"; // Import multer for handling file uploads
+import { requirePermission } from "../Auth/requirePermission.js";
 
 
 
@@ -79,7 +80,7 @@ const upload = multer({
  * 6. If successful, send a 201 status code with the created FAQ entry as a JSON response.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/").post( async (req, res) => {
+router.route("/").post( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { categoryId, question, answer, createdBy } = req.body;
 
@@ -122,7 +123,7 @@ router.route("/").post( async (req, res) => {
  * 6. If successful, send a JSON response with a message and the result of the update operation.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/:id").put( async (req, res) => {
+router.route("/:id").put( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { question, answer, categoryId, changedBy } = req.body;
 
@@ -160,7 +161,7 @@ router.route("/:id").put( async (req, res) => {
  * 4. Call the deleteFAQ() function with the provided ID and changedBy to delete the existing FAQ entry from the database.
  * 5. If no rows were affected (i.e., the FAQ entry was not found), send a 404 status code with an error message. 
  */
-router.route("/:id").delete( async (req, res) => {
+router.route("/:id").delete( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { changedBy } = req.body;
 
@@ -197,7 +198,7 @@ router.route("/:id").delete( async (req, res) => {
  * 6. If successful, send a 201 status code with the created category.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/categories").post( async (req, res) => {
+router.route("/categories").post( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { name, description, changedBy } = req.body;
 
@@ -241,7 +242,7 @@ router.route("/categories").post( async (req, res) => {
  * 6. If successful, send a JSON response with a message and the result of the update operation.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/categories/:id").put( async (req, res) => {
+router.route("/categories/:id").put( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { name, description, sortOrder, changedBy } = req.body;
 
@@ -284,7 +285,7 @@ router.route("/categories/:id").put( async (req, res) => {
  * 6. If successful, send a JSON response with a message indicating the category was deleted.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/categories/:id").delete( async (req, res) => {
+router.route("/categories/:id").delete( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { changedBy } = req.body;
 
@@ -326,7 +327,7 @@ router.route("/categories/:id").delete( async (req, res) => {
  * 6. If successful, send a 201 status code with the created step as a JSON response.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/:faqId/steps").post( async (req, res) => {
+router.route("/:faqId/steps").post( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { stepNumber, stepTitle, stepBody, changedBy } = req.body;
 
@@ -372,7 +373,7 @@ router.route("/:faqId/steps").post( async (req, res) => {
  * 6. If successful, send a JSON response with a message and the result of the update operation.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/steps/:stepId").put( async (req, res) => {
+router.route("/steps/:stepId").put( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { stepNumber, stepTitle, stepBody, changedBy } = req.body;
 
@@ -415,7 +416,7 @@ router.route("/steps/:stepId").put( async (req, res) => {
  * 6. If successful, send a JSON response with a message indicating the step was deleted.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/steps/:stepId").delete( async (req, res) => {
+router.route("/steps/:stepId").delete( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { changedBy } = req.body;
 
@@ -458,7 +459,7 @@ router.route("/steps/:stepId").delete( async (req, res) => {
  * 7. If successful, send a 201 status code with the created image as a JSON response.
  * 8. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/steps/:stepId/images").post( upload.single("image"), async (req, res) => {
+router.route("/steps/:stepId/images").post( requirePermission("int.faq.edit"), upload.single("image"), async (req, res) => {
   try {
     const { imageUrl, caption, uploadedBy } = req.body;
 
@@ -504,7 +505,7 @@ router.route("/steps/:stepId/images").post( upload.single("image"), async (req, 
  * 6. If successful, send a JSON response with a message and the result of the update operation.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/step-images/:imageId").put( upload.single("image"), async (req, res) => {
+router.route("/step-images/:imageId").put( requirePermission("int.faq.edit"), upload.single("image"), async (req, res) => {
   try {
     const { imageUrl, caption, changedBy } = req.body;
 
@@ -541,7 +542,7 @@ router.route("/step-images/:imageId").put( upload.single("image"), async (req, r
  * 6. If successful, send a JSON response with a message indicating the image was deleted.
  * 7. If an error occurs, log the error and send a 500 status code with an error message.
  */
-router.route("/step-images/:imageId").delete( async (req, res) => {
+router.route("/step-images/:imageId").delete( requirePermission("int.faq.edit"), async (req, res) => {
   try {
     const { changedBy } = req.body;
 

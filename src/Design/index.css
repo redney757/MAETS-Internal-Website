@@ -33,7 +33,7 @@ body {
   grid-template-areas:
     "nav header"
     "nav content";
-  grid-template-columns: 230px minmax(0, 1fr);
+  grid-template-columns: 180px minmax(0, 1fr);
   grid-template-rows: 72px minmax(0, 1fr);
   background: var(--app-bg);
   transition: grid-template-columns 0.3s ease-in-out;
@@ -57,12 +57,7 @@ body {
 #root > div.content.warehouse-page,
 #root > div.content.dir-page,
 #root > div.content.landing,
-#root > div.content.it-dashboard-page,
-#root > div.content.it-assets-page,
-#root > div.content.landing-page,
-#root > div.content.departments-page,
-#root > div.content.cmmc-page,
-#root > div.content.certificates-page {
+#root > div.content.landing-page {
   grid-area: content;
   min-width: 0;
   min-height: 0;
@@ -72,8 +67,6 @@ body {
   background: var(--app-bg);
 }
 
-#root > div.content.accountPage,
-#root > div.content.messagesPage,
 #root > div.content.settingsPage {
   grid-area: content;
   min-width: 0;

@@ -1,70 +1,36 @@
-// Import the openid-client library for handling OpenID Connect (OIDC) authentication and dotenv for loading environment variables.
-import * as client from "openid-client";
-// Import the dotenv library to load environment variables from a .env file.
-import dotenv from "dotenv";
-/*
-* Load environment variables from a .env file.
-*/
-dotenv.config();
-/*
-* Initialize a variable to hold the ADFS client configuration.
-*/
-let config;
+import * as oidc from "openid-client";
+import { createHash } from "node:crypto";
+import { getProviderConfigurationForValidation } from "../Database/Queries/Authentication.js";
 
-/**
- * @function initADFS() Initializes the ADFS client configuration from the environment variables and export it for use in other modules
- * @returns {Promise<Object>} - A promise that resolves to the initialized ADFS client configuration.
- * Pseudocode:
- *  IF config is already initialized, RETURN it
- *  INITIALIZE the ADFS client configuration using the environment variables
- *  RETURN the initialized ADFS client configuration
- */
-export async function initADFS() {
-  if (config) return config;
-  config = await client.discovery(
-    new URL(process.env.ADFS_ISSUER),
-    process.env.ADFS_CLIENT_ID,
-    process.env.ADFS_CLIENT_SECRET
-  );
-  return config;
+const SITE = "https://intweb.maets.net";
+let cache;
+let cacheKey;
+
+export async function getADFSSettings() {
+    const settings = await getProviderConfigurationForValidation("ADFS");
+    for (const key of ["ADFS_ISSUER","ADFS_CLIENT_ID","ADFS_CLIENT_SECRET","ADFS_REDIRECT_URI"]) {
+        if (!settings[key]) throw new Error(`AD FS setting ${key} is missing`);
+    }
+    if (new URL(settings.ADFS_ISSUER).protocol !== "https:" ||
+        settings.ADFS_REDIRECT_URI !== `${SITE}/auth/callback`) {
+        throw new Error("Untrusted AD FS URL or redirect URI");
+    }
+    return settings;
 }
-/**
- * @function getADFSClient() retrieves the ADFS client configuration, initializing it if necessary, and export it for use in other modules
- * @returns {Promise<Object>} - A promise that resolves to the ADFS client configuration.
- * Pseudocode:
- *  IF config is not initialized, CALL initADFS to initialize it
- *  RETURN the ADFS client configuration
- */
 export async function getADFSClient() {
-  if (!config) {
-    await initADFS();
-  }
-  return config;
+    const settings = await getADFSSettings();
+    const key = createHash("sha256").update(JSON.stringify([
+        settings.ADFS_ISSUER,settings.ADFS_CLIENT_ID,settings.ADFS_CLIENT_SECRET
+    ])).digest("hex");
+    if (!cache || cacheKey !== key) {
+        cache = await oidc.discovery(new URL(settings.ADFS_ISSUER),
+            settings.ADFS_CLIENT_ID,settings.ADFS_CLIENT_SECRET);
+        cacheKey = key;
+    }
+    return { config:cache, settings, fingerprint:key };
 }
-/**
- * @function generateAuthState() generates a new authentication state, nonce, and code verifier for OpenID Connect (OIDC) authentication and export it for use in other modules
- * @returns {Object} - An object containing the generated state, nonce, and code verifier.
- * Pseudocode:
- *  GENERATE a random state using the openid-client library
- *  GENERATE a random nonce using the openid-client library
- *  GENERATE a random PKCE code verifier using the openid-client library
- *  RETURN an object containing the generated state, nonce, and code verifier
- */
-export function generateAuthState() {
-  return {
-    state: client.randomState(),
-    nonce: client.randomNonce(),
-    codeVerifier: client.randomPKCECodeVerifier()
-  };
-}
-/**
- * @function generateCodeChallenge() generates a PKCE code challenge for a given code verifier using the openid-client library and export it for use in other modules
- * @param {string} codeVerifier - The code verifier for which to generate the PKCE code challenge.
- * @returns {Promise<string>} - A promise that resolves to the PKCE code challenge.
- * Pseudocode:
- *  CALCULATE the PKCE code challenge for the given code verifier using the openid-client library
- *  RETURN the PKCE code challenge
- */
-export async function generateCodeChallenge(codeVerifier) {
-  return client.calculatePKCECodeChallenge(codeVerifier);
-}
+export function generateAuthState(){return {
+    state:oidc.randomState(), nonce:oidc.randomNonce(),
+    codeVerifier:oidc.randomPKCECodeVerifier()
+};}
+export function generateCodeChallenge(verifier){return oidc.calculatePKCECodeChallenge(verifier);}

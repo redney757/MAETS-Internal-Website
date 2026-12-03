@@ -1,3 +1,5 @@
+
+
 // Import file system module for reading certificate files
 import fs from "fs";
 
@@ -5,11 +7,14 @@ import fs from "fs";
 import { Client } from "ldapts";
 // Import cryptographic utilities for decrypting sensitive credentials
 // See: Crypto.js - //MainProjectFolder/Backend/Utils/Crypto.js in the README.md file
-import { decrypt } from "../Utils/Crypto.js";
+
 
 // Import LDAP database query functions for user synchronization
 // See: LDAP.js - //MainProjectFolder/Backend/Database/Queries/LDAP.js in the README.md file
-import { getLDAPConfig } from "../Database/Queries/LDAP.js";
+
+import {
+  getProviderConfigurationForValidation
+} from "../Database/Queries/Authentication.js";
 
 /**
  * Extracts a scalar value from an LDAP entry field, handling arrays and null/undefined values.
@@ -69,10 +74,18 @@ function normalizeArray(value) {
  * SET a timeout of 5000 milliseconds and a connectTimeout of 10000 milliseconds for the LDAP client.
  */
 export async function getLDAPUserDetails(username) {
-  const config = await getLDAPConfig();
-  const decryptedBindPassword = decrypt(config.LDAP_BIND_PASSWORD);
+  const config = await getProviderConfigurationForValidation("AD");
+  if (!["LDAP_URL","LDAP_BASE_DN","LDAP_BIND_DN","LDAP_BIND_PASSWORD"]
+      .every(key => typeof config[key] === "string" && config[key])) {
+    throw new Error("Database Active Directory configuration is incomplete");
+  }
+  const decryptedBindPassword = config.LDAP_BIND_PASSWORD;
 
   const cleanUsername = ldapScalar(username);
+  if (!cleanUsername || cleanUsername.length > 256) throw new Error("Invalid AD username");
+  const escapedUsername = cleanUsername.replace(/[\\*()\x00]/g, character =>
+    `\\${character.charCodeAt(0).toString(16).padStart(2, "0")}`
+  );
 
   const client = new Client({
     url: config.LDAP_URL,
@@ -108,7 +121,7 @@ export async function getLDAPUserDetails(username) {
     
     const { searchEntries } = await client.search(config.LDAP_BASE_DN, {
       scope: "sub",
-      filter: `(sAMAccountName=${cleanUsername})`,
+      filter: `(sAMAccountName=${escapedUsername})`,
       attributes: [
         "cn",
         "mail",

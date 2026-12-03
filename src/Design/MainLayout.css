@@ -1,13 +1,27 @@
+
 .sideNAVDiv {
   height: 100%;
   width: 100%;
-  min-width: 230px;
-  max-width: 230px;
-  background: var(--nav-bg);
-  border-right: 1px solid #21382c;
+  min-width: 180px;
+  max-width: 180px;
+
+  background: linear-gradient(
+    160deg,
+    #14291e 0%,
+    #102018 55%,
+    #0c1b13 100%
+  );
+
+  border-right: 1px solid rgba(103, 144, 124, 0.14);
+
+  box-shadow:
+    inset -1px 0 0 rgba(255, 255, 255, 0.025),
+    3px 0 14px rgba(0, 0, 0, 0.07);
+
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+
   transition: all 0.3s ease-in-out;
 }
 
@@ -18,22 +32,30 @@
 }
 
 /* HEADER */
+
 #headerDiv {
   height: 72px;
+
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+
   display: flex;
   align-items: center;
+
   position: sticky;
   top: 0;
   z-index: 10;
+
+  box-shadow: 0 2px 10px rgba(16, 32, 24, 0.035);
 }
 
 #logoDiv {
   height: 72px;
   width: 100%;
+
   display: flex;
   align-items: center;
+
   padding: 0 22px;
   background: var(--surface);
 }
@@ -44,6 +66,7 @@
 }
 
 /* NAV */
+
 #navWrapper {
   flex-grow: 1;
   padding-top: 18px;
@@ -51,6 +74,7 @@
 
 #mainNav {
   height: 100%;
+
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,9 +82,11 @@
 
 #navLinkWrapper {
   width: 100%;
+
   display: flex;
   flex-direction: column;
   align-items: center;
+
   gap: 4px;
 }
 
@@ -68,187 +94,126 @@
   width: calc(100% - 24px);
   min-height: 44px;
   padding: 0 14px;
+
   border-radius: 8px;
+
   background: transparent;
   color: #cbd8d0;
   text-decoration: none;
-  border: none;
+
+  border: 1px solid transparent;
 
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  margin-bottom: 5px;
   gap: 13px;
 
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
+
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .navigationLink:hover {
-  background: var(--nav-hover);
+  background: rgba(103, 144, 124, 0.12);
   color: #ffffff;
+
+  border-color: rgba(103, 144, 124, 0.08);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }
 
 .navigationLink.selected {
-  background: var(--nav-active);
+  background: linear-gradient(
+    145deg,
+    rgba(103, 144, 124, 0.28) 0%,
+    rgba(69, 113, 89, 0.22) 55%,
+    rgba(42, 83, 61, 0.26) 100%
+  );
+
   color: #ffffff;
-}
-.navigationLink.Messaging {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 
-.navigationLink.Messaging .navText {
-  flex: 1;
-}
-.notification-permission-nudge {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 9999;
+  border: 1px solid rgba(103, 144, 124, 0.20);
 
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.075),
+    0 3px 9px rgba(0, 0, 0, 0.075);
 
-  padding: 12px 14px;
-  border-radius: 14px;
-  background: #ffffff;
-  color: #143d26;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.18);
-  font-weight: 700;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-.notification-permission-nudge button {
-  border: 0;
-  border-radius: 999px;
-  padding: 8px 12px;
-  font-weight: 800;
-  cursor: pointer;
-  background: #1f7a43;
-  color: white;
-}
-.notification-permission-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-
-  display: grid;
-  place-items: center;
-
-  background: rgba(4, 43, 26, 0.42);
-  backdrop-filter: blur(4px);
-}
-
-.notification-permission-modal {
-  width: min(460px, calc(100vw - 32px));
-
-  background: #ffffff;
-  color: #143d26;
-
-  border-radius: 22px;
-  padding: 28px;
-
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.28);
-
-  text-align: center;
-}
-
-.notification-permission-icon {
-  width: 62px;
-  height: 62px;
-
-  margin: 0 auto 16px;
-
-  border-radius: 999px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #eaf7ef;
-  color: #1f7a43;
-
-  font-size: 26px;
-}
-
-.notification-permission-modal h2 {
-  margin: 0 0 10px;
-  font-size: 24px;
-  color: #042b1a;
-}
-
-.notification-permission-modal p {
-  margin: 0;
-  color: #52665b;
-  line-height: 1.5;
-}
-
-.notification-edge-note {
-  margin-top: 18px;
-  padding: 12px 14px;
-
-  border-radius: 14px;
-
-  background: #f3f8f4;
-  color: #244832;
-
-  font-size: 14px;
-  line-height: 1.45;
-  text-align: left;
-}
-
-.notification-permission-actions {
-  margin-top: 22px;
-
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-}
-
-.notification-primary-button,
-.notification-secondary-button {
-  min-height: 42px;
-  border: 0;
-  border-radius: 999px;
-  padding: 0 16px;
-
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.notification-primary-button {
-  background: #1f7a43;
-  color: #ffffff;
-}
-
-.notification-secondary-button {
-  background: #eef5f0;
-  color: #143d26;
-}
-
-.notification-permission-modal small {
-  display: block;
-  margin-top: 14px;
-  color: #6b7a70;
-}
-.notification-permission-nudge button:last-child {
-  background: #eef5f0;
-  color: #143d26;
-}
 .navigationLink svg {
   min-width: 18px;
-  font-size: 16px;
+  font-size: 14px;
 }
+.navigationLink.login {
+  align-items: center;
+  text-align: center;
+  margin-bottom: 10px;
+}
+/* CURRENT USER */
+
+.currentUserDiv {
+  white-space: nowrap;
+  margin-right: 15px;
+
+  display: flex;
+  align-items: center;
+}
+
+.userFirstInitial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  margin: 0 8px 0 0;
+
+  border-radius: 8px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(103, 144, 124, 0.96) 0%,
+    rgba(78, 120, 97, 0.96) 55%,
+    rgba(52, 87, 67, 0.98) 100%
+  );
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  border: 1px solid rgba(255, 255, 255, 0.10);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.10);
+
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+
+  box-sizing: border-box;
+}
+
+/* NAVIGATION TEXT */
 
 .navText {
   opacity: 1;
   max-width: 160px;
+
   white-space: nowrap;
   overflow: hidden;
+
   transition:
     opacity 0.25s ease,
     max-width 0.25s ease;
@@ -269,6 +234,7 @@
 }
 
 /* COLLAPSE BUTTON */
+
 #closeButtonWrapper {
   display: flex;
   justify-content: flex-end;
@@ -282,93 +248,125 @@
 #collapseNavButton {
   width: 34px;
   height: 30px;
+
   border-radius: 8px;
-  background: #1a3326;
+
+  background: linear-gradient(
+    145deg,
+    rgba(103, 144, 124, 0.14),
+    rgba(37, 75, 52, 0.18)
+  );
+
   color: #d7e7dd;
-  border: 1px solid #294737;
+
+  border: 1px solid rgba(103, 144, 124, 0.18);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
   cursor: pointer;
+
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
 }
 
 #collapseNavButton:hover {
-  background: var(--green);
-  color: white;
+  background: rgba(103, 144, 124, 0.24);
+  border-color: rgba(103, 144, 124, 0.30);
+  color: #ffffff;
 }
 
 /* LOGIN / LOGOUT AREA */
+
 #loginDiv {
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+
   width: 100%;
+
   align-items: center;
   justify-content: space-between;
 }
 
 #accountLogoutDiv {
   width: 100%;
+
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+
   justify-content: flex-end;
   align-items: center;
+
   gap: 10px;
-  padding-bottom: 16px;
 }
 
 #logoutButton {
   width: calc(100% - 24px);
   min-height: 44px;
+
   padding: 0 14px;
+
   border-radius: 8px;
+
   background: transparent;
   color: #cbd8d0;
-  border: none;
+
+  border: 1px solid transparent;
   cursor: pointer;
 
   display: flex;
   align-items: center;
   justify-content: flex-start;
+
   gap: 13px;
 
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 500;
+
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 #logoutButton:hover {
-  background: #3a1f1f;
-  color: white;
+  background: rgba(128, 56, 56, 0.20);
+  color: #ffffff;
+
+  border-color: rgba(160, 80, 80, 0.14);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
 .navigationLink.logout {
   cursor: pointer;
+  margin-bottom: 10px;
 }
 
 hr {
   opacity: 0;
 }
-.messages-nav-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 
-  min-width: 18px;
-  height: 18px;
-  padding: 0 6px;
-  margin-left: auto;
+/* MAETS APPLICATION HEADER LOGO */
+/* Not the centered React login screen */
 
-  border-radius: 999px;
-  background: #dc2626;
-  color: #ffffff;
-
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1;
+#headerDiv #logoDiv {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
 }
 
+#headerDiv #logoDiv #MAETSLOGO {
+  margin: 0 auto 0 0;
 
+  width: auto;
+  max-height: 54px;
+
+  object-position: left center;
+}
